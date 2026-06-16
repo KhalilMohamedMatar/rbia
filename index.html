@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<!-- RBIA Walkthrough - v: metro lines + auditor voice + recall test -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk-Based Internal Auditing — Engagement Level</title>
+<style>
+  :root{
+    --paper:#F6F1E7; --paper2:#EFE7D6; --ink:#1F3864; --ink-soft:rgba(31,56,100,.55);
+    --gold:#C9A227; --ice:#BBD3E8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--paper2);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);touch-action:manipulation}
+  @media (prefers-reduced-motion: reduce){
+    .door-frame,.looking .head,.av-run .leg-l,.av-run .leg-r,.av-run .arm-l,.av-run .arm-r,
+    .av-run .torso,.av-idle .torso,.av-wave .arm-l,.av-wave .arm-r,.nudge-bob,
+    .av-dance .arm-l,.av-dance .arm-r,.av-dance .torso,.av-sad .head{animation:none !important}
+  }
+  #wrap{max-width:560px;margin:0 auto;padding:10px 10px 16px}
+  .stage{position:relative;border:2px solid var(--ink);border-radius:14px;overflow:hidden;aspect-ratio:600/700;
+    background:var(--paper);box-shadow:0 6px 22px rgba(31,56,100,.13)}
+  svg.scene{display:block;width:100%;height:100%}
+  .goalchip{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5;display:none;
+    background:var(--ink);color:var(--paper);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:600;
+    align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:92%;text-align:center;
+    transition:opacity .3s ease}
+  .goalchip.done{top:auto;bottom:8px;border:1.5px solid var(--gold)}
+  .goalchip .flag{color:var(--gold)}
+
+  #tally{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);z-index:6;
+    background:rgba(255,253,246,.96);border:1.5px solid var(--ink);border-radius:12px;
+    padding:7px 12px 6px;display:none;flex-direction:column;align-items:center;gap:4px;
+    box-shadow:0 3px 12px rgba(31,56,100,.18);max-width:92%}
+  .thead{font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--ink)}
+  .tally-row{display:flex;gap:8px}
+  .tk{display:flex;flex-direction:column;align-items:center;width:62px}
+  .tk svg{width:24px;height:32px}
+  .tkn{font-size:8.5px;font-weight:700;margin-top:1px;text-align:center;line-height:1.2}
+  .tline{font-size:10.5px;font-weight:600;text-align:center;line-height:1.35}
+  .tline .star{color:var(--gold)}
+
+  #finaleChips{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .fchip{position:absolute;display:flex;align-items:center;gap:5px;background:#FFFDF6;
+    border:1.5px solid var(--ink);border-radius:9px;padding:3px 7px;
+    box-shadow:0 2px 7px rgba(31,56,100,.16);opacity:0;transition:opacity .4s ease}
+  .fchip svg{width:22px;height:20px;flex:none}
+  .fchip .ft{font-size:10px;font-weight:600;line-height:1.25;color:var(--ink);max-width:148px}
+  .fans{display:inline-block;background:var(--gold);border:1px solid var(--ink);border-radius:6px;
+    padding:0 5px;font-weight:800;font-size:9.5px;margin-left:3px;white-space:nowrap}
+
+  .start{position:absolute;inset:0;z-index:20;background:rgba(246,241,231,.97);
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:16px;padding:26px 18px 36px;text-align:center}
+  .start h2{margin:0;font-size:23px;line-height:1.25}
+  .start h2 .sub2{font-weight:700;font-size:16px;color:#C0392B}
+  .start .pick{font-size:15px;font-weight:700;letter-spacing:.4px;margin-top:2px}
+  .guides{display:flex;gap:34px;margin-top:auto}
+  .guide{border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:9px}
+  .guide svg{width:88px;height:118px;display:block;transition:transform .15s}
+  .guide:hover svg,.guide:focus svg{transform:translateY(-4px) scale(1.04)}
+
+  #actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:11px;min-height:42px}
+  .act{border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:11px;
+    padding:11px 18px;font-size:13.5px;font-weight:700;cursor:pointer;transition:.12s;display:inline-flex;align-items:center;gap:6px}
+  .act:active{transform:translateY(1px)}
+  .act.primary{background:var(--ink);color:var(--paper)}
+  .act.ghost{padding:11px 15px;font-weight:600}
+  .act.gold{background:var(--gold);color:var(--ink)}
+  .actsep{flex-basis:100%;border-top:1.5px dashed var(--ink-soft);margin:6px 18px 2px}
+  .act:disabled{opacity:.4;cursor:default}
+  .hint{flex-basis:100%;text-align:center;font-size:11px;color:var(--ink-soft);margin-top:-2px}
+
+  .door{cursor:pointer}
+  .door:hover{transform:translateY(-3px);transition:transform .12s ease}
+  .door-panel{transform-box:fill-box;transform-origin:left center}
+  .door-frame{animation:doorpulse 1.8s ease-in-out infinite}
+  @keyframes doorpulse{0%,100%{stroke-width:2.6}50%{stroke-width:3.7}}
+  .head{transform-box:fill-box;transform-origin:50% 100%}
+  .looking .head{animation:lookLR 2.4s ease-in-out infinite}
+  @keyframes lookLR{0%,100%{transform:rotate(-17deg)}50%{transform:rotate(17deg)}}
+  .leg{transform-box:fill-box;transform-origin:top center}
+  .arm{transform-box:fill-box;transform-origin:center top}
+  .torso{transform-box:fill-box;transform-origin:center bottom}
+  .av-run .leg-l{animation:jogL .24s linear infinite}
+  .av-run .leg-r{animation:jogR .24s linear infinite}
+  .av-run .arm-l{animation:armL .24s linear infinite}
+  .av-run .arm-r{animation:armR .24s linear infinite}
+  .av-run .torso{animation:squash .24s linear infinite}
+  .av-idle .torso{animation:breathe 2.4s ease-in-out infinite}
+  @keyframes jogL{0%,100%{transform:rotate(42deg)}50%{transform:rotate(-42deg)}}
+  @keyframes jogR{0%,100%{transform:rotate(-42deg)}50%{transform:rotate(42deg)}}
+  @keyframes armL{0%,100%{transform:rotate(-32deg)}50%{transform:rotate(30deg)}}
+  @keyframes armR{0%,100%{transform:rotate(30deg)}50%{transform:rotate(-32deg)}}
+  @keyframes squash{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.9)}}
+  @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.04)}}
+  .av-wave .arm-l{animation:waveArmL .7s ease-in-out infinite}
+  .av-wave .arm-r{animation:waveArmR .7s ease-in-out infinite}
+  @keyframes waveArmL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(160deg)}}
+  @keyframes waveArmR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-160deg)}}
+  .av-dance .arm-l{animation:danceArmL .5s ease-in-out infinite}
+  .av-dance .arm-r{animation:danceArmR .5s ease-in-out infinite}
+  .av-dance .torso{animation:danceBounce .5s ease-in-out infinite}
+  @keyframes danceArmL{0%,100%{transform:rotate(150deg)}50%{transform:rotate(110deg)}}
+  @keyframes danceArmR{0%,100%{transform:rotate(-110deg)}50%{transform:rotate(-150deg)}}
+  @keyframes danceBounce{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-6px) scaleY(1.07)}}
+  .av-sad .head{animation:sadHead 1.4s ease-in-out infinite}
+  @keyframes sadHead{0%,100%{transform:rotate(13deg)}50%{transform:rotate(20deg)}}
+  .nudge-bob{transform-box:fill-box;transform-origin:50% 100%;animation:nudgeBob 1s ease-in-out infinite}
+  @keyframes nudgeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .clap{transform-box:fill-box;transform-origin:50% 100%}
+  .clap.c0{animation:clapBob .42s ease-in-out infinite}
+  .clap.c1{animation:clapBob .42s ease-in-out infinite .14s}
+  .clap.c2{animation:clapBob .42s ease-in-out infinite .28s}
+  @keyframes clapBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .clap-arm-l{transform-box:fill-box;transform-origin:90% 0;animation:clapL .42s ease-in-out infinite}
+  .clap-arm-r{transform-box:fill-box;transform-origin:10% 0;animation:clapR .42s ease-in-out infinite}
+  @keyframes clapL{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(8deg)}}
+  @keyframes clapR{0%,100%{transform:rotate(38deg)}50%{transform:rotate(-8deg)}}
+  .roll-body{transform-box:fill-box;transform-origin:50% 60%}
+  .roll.r0 .roll-body{animation:rollBody 1.5s ease-in-out infinite}
+  .roll.r1 .roll-body{animation:rollBody 1.5s ease-in-out infinite .25s}
+  .roll.r2 .roll-body{animation:rollBody 1.5s ease-in-out infinite .5s}
+  @keyframes rollBody{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
+  @media (prefers-reduced-motion: reduce){
+    .clap,.clap-arm-l,.clap-arm-r,.roll-body{animation:none !important}
+  }
+  .confetti{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+  .conf{position:absolute;width:8px;height:12px;top:-16px;opacity:.95;border-radius:2px}
+
+  .modal{position:absolute;inset:0;z-index:30;background:rgba(31,56,100,.32);display:none;align-items:center;justify-content:center;padding:14px}
+  .modal.open{display:flex}
+  .card{background:var(--paper);border:2px solid var(--ink);border-radius:14px;max-width:430px;width:100%;max-height:86%;overflow:auto;padding:16px}
+  .card h3{margin:0 0 10px;font-size:16px}
+  .flow{font-size:12.5px;line-height:1.55}
+  .flow .node{border:1.5px solid var(--ink);border-radius:8px;padding:6px 9px;margin:4px 0;display:inline-block}
+  .flow .dec{border-style:dashed;font-weight:700}
+  .flow .br{padding-left:16px;border-left:2px dotted var(--ink-soft);margin-left:8px}
+  .flow .lab{font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}
+  .card .closex{float:right;border:none;background:none;font-size:20px;cursor:pointer;color:var(--ink);line-height:1}
+
+  /* Mobile: let the stage fill the screen height instead of being width-locked by the
+     fixed aspect-ratio (which left dead space below and clipped the start-screen avatars). */
+  @media (max-width:640px){
+    #wrap{padding:6px 8px 10px}
+    .stage{aspect-ratio:auto;height:calc(100vh - 84px);height:calc(100dvh - 84px)}
+    .start{justify-content:space-between;padding:22px 16px 26px}
+    .start h2{font-size:20px}
+    .start h2 .sub2{font-size:14px}
+    .guides{margin-top:0}
+    .guide svg{width:96px;height:128px}
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="stage" id="stage">
+    <div class="goalchip"><span class="flag">&#9971;</span><span>Goal &mdash; Conduct a Risk-Based Internal Auditing Engagement</span></div>
+    <div id="tally"></div>
+    <div id="finaleChips"></div>
+    <svg class="scene" id="scene" viewBox="0 1290 600 700" preserveAspectRatio="xMidYMid meet" aria-label="Process journey">
+      <defs>
+        <filter id="rough2"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2"/></filter>
+        <filter id="roughFig" x="-40%" y="-40%" width="180%" height="180%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.052" numOctaves="2" seed="11" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>
+        <pattern id="chk" width="16" height="16" patternUnits="userSpaceOnUse">
+          <rect width="16" height="16" fill="#FFFDF6"/>
+          <rect width="8" height="8" fill="#1F3864"/>
+          <rect x="8" y="8" width="8" height="8" fill="#1F3864"/>
+        </pattern>
+      </defs>
+      <g id="world"></g>
+      <g id="markerLayer"></g>
+      <g id="avatarLayer"></g>
+    </svg>
+    <div class="confetti" id="confetti"></div>
+
+    <div class="start" id="start">
+      <h2>Risk-Based Internal Auditing Process<br><span class="sub2">Engagement level</span></h2>
+      <div class="guides">
+        <button class="guide" data-p="a" aria-label="Select this guide"><svg viewBox="-18 -36 44 64" width="88" height="118"></svg></button>
+        <button class="guide" data-p="b" aria-label="Select this guide"><svg viewBox="-18 -36 44 64" width="88" height="118"></svg></button>
+      </div>
+      <div class="pick">Click Your Internal Auditor Avatar to Start</div>
+      <button class="act gold" id="quizBtn" style="display:none">&#127942; Test Your Knowledge</button>
+    </div>
+
+    <div class="modal" id="modal">
+      <div class="card">
+        <button class="closex" id="closeMap">&times;</button>
+        <h3>The full engagement-level process</h3>
+        <div class="flow">
+          <div class="node" style="background:var(--ice)">&#9971; Risk-based audit program developed — engagement under way</div>
+          <div class="node">Prepare the audit program &rarr; conduct the engagement</div>
+          <div class="br"><span class="lab">Q2 · No</span><div class="node">Conduct a full risk assessment yourself</div></div>
+          <div class="br"><span class="lab">Q2 · Partly</span><div class="node">Supplement or prune the assessment</div></div>
+          <div class="br"><span class="lab">Q2 · Yes</span><div class="node">Rely on the business unit&rsquo;s assessment</div></div>
+          <div class="node dec">Q2 · Is the risk assessment good enough for you to rely on?</div>
+          <div class="br"><span class="lab">Q1 · Yes</span><div class="node">Review the business unit&rsquo;s existing risk assessment</div></div>
+          <div class="br"><span class="lab">Q1 · No</span><div class="node">Conduct your own risk assessment</div></div>
+          <div class="node dec">Q1 · Does the business unit have a formal, documented risk assessment?</div>
+          <div class="node" style="background:rgba(31,56,100,.08)">Start</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="actions"></div>
+</div>
+
+<script>
+window.__rbiaErr=[];window.addEventListener('error',function(e){window.__rbiaErr.push((e.message||e.type||'err')+' @'+(e.lineno||'?'));});
+"use strict";
+const SVGNS="http://www.w3.org/2000/svg";
+const CENTER=300, STEP_DY=170, WORLD_H=2000, START_Y=1640; let VIEW_H=700;
+const COL={ink:"#1F3864",gold:"#C9A227",road:"#E5D6B4",ice:"#BBD3E8"};
+
+const PROCESS={
+  start:"start",
+  nodes:{
+    start:{type:"start",label:"Start the engagement",next:"D1"},
+    D1:{type:"decision",prompt:"Does the business unit have a formal, documented risk assessment?",
+        qshort:"Formal risk assessment?",
+        branches:[{label:"Yes",to:"S_review"},{label:"No",to:"S_own"}]},
+    S_review:{type:"step",icon:"review",label:"Review the business unit's existing risk assessment",next:"D2"},
+    D2:{type:"decision",prompt:"Is the risk assessment good enough for you to rely on?",
+        qshort:"Good enough to rely on?",
+        branches:[{label:"Yes",to:"S_rely"},{label:"Partly",to:"S_repair"},{label:"No",to:"S_full"}]},
+    S_own:{type:"step",icon:"create",label:"Conduct your own risk assessment",next:"S_prog"},
+    S_rely:{type:"step",icon:"rely",label:"Rely on the business unit's assessment",next:"S_prog"},
+    S_repair:{type:"step",icon:"adjust",label:"Supplement or prune the assessment",next:"S_prog"},
+    S_full:{type:"step",icon:"matrix",label:"Conduct a full risk assessment yourself",next:"S_prog"},
+    S_prog:{type:"step",icon:"program",label:"Prepare the risk-based audit program",next:"S_conduct"},
+    S_conduct:{type:"step",icon:"conduct",label:"Conduct the audit engagement",final:true}
+  }
+};
+
+// The four routes, ordered along the reliance spectrum. Shared subject: the risk assessment.
+// col = door colour reflecting the state of the assessment (RAG scale); tcol = mark colour on it.
+const ROUTES=[
+  {id:"R1",num:"1",cond:"Reliable",col:"#2E9B57",tcol:"#F6F1E7",full:"Reliable \u2192 Rely on it",ar:"\u0645\u0648\u062B\u0648\u0642 \u2190 \u0627\u0644\u0627\u0639\u062A\u0645\u0627\u062F \u0639\u0644\u064A\u0647",node:"S_rely"},
+  {id:"R2",num:"2",cond:"Partly Reliable",col:"#C9A227",tcol:"#1F3864",full:"Partly reliable \u2192 Supplement or prune",ar:"\u0645\u0648\u062B\u0648\u0642 \u062C\u0632\u0626\u064A\u0627\u064B \u2190 \u0627\u0633\u062A\u0643\u0645\u0627\u0644 \u0623\u0648 \u062D\u0630\u0641",node:"S_repair"},
+  {id:"R3",num:"3",cond:"Not Reliable",col:"#C0392B",tcol:"#F6F1E7",full:"Not reliable \u2192 Build from zero",ar:"\u063A\u064A\u0631 \u0645\u0648\u062B\u0648\u0642 \u2190 \u0627\u0644\u0628\u0646\u0627\u0621 \u0645\u0646 \u0627\u0644\u0635\u0641\u0631",node:"S_full"},
+  {id:"R4",num:"4",cond:"None Exists",col:"#FF0000",tcol:"#F6F1E7",full:"No assessment exists \u2192 Build from zero",ar:"\u0644\u0627 \u064A\u0648\u062C\u062F \u062A\u0642\u064A\u064A\u0645 \u2190 \u0627\u0644\u0628\u0646\u0627\u0621 \u0645\u0646 \u0627\u0644\u0635\u0641\u0631",node:"S_own"}
+];
+
+// Canonical layout — every node has a fixed home so walked and ghost geometry always agree.
+// Legs shortened (170 apart); the finish lives at the final station.
+const POS={
+  start:{x:300,y:1640}, D1:{x:300,y:1470},
+  S_review:{x:190,y:1300}, S_own:{x:470,y:1300},
+  D2:{x:190,y:1130},
+  S_rely:{x:95,y:960}, S_repair:{x:232,y:960}, S_full:{x:365,y:960},
+  S_prog:{x:300,y:790}, S_conduct:{x:345,y:620}
+};
+// The Route 4 road previously took a dedicated lane via an override; removed because
+// its custom path geometry was the one structural difference on the freezing route.
+const EDGE_OVERRIDE={};
+const GHOST_EDGES=[["start","D1"],["D1","S_review"],["D1","S_own"],["S_review","D2"],
+  ["D2","S_rely"],["D2","S_repair"],["D2","S_full"],
+  ["S_own","S_prog"],["S_rely","S_prog"],["S_repair","S_prog"],["S_full","S_prog"],
+  ["S_prog","S_conduct"]];
+
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);
+  if(attrs)for(const k in attrs){ if(k==="filter")continue; e.setAttribute(k,attrs[k]); } if(parent)parent.appendChild(e); return e;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function easeIO(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+function wrap(str,max){const w=str.split(" ");let l="";const out=[];
+  w.forEach(x=>{if((l+" "+x).trim().length>max){out.push(l.trim());l=x;}else l+=" "+x;});
+  if(l.trim())out.push(l.trim());return out;}
+function doorOffsets(n){const gap=n===2?116:96;const start=-gap*(n-1)/2;
+  return Array.from({length:n},(_,i)=>start+gap*i);}
+
+const world=document.getElementById("world");
+const markerLayer=document.getElementById("markerLayer");
+const avLayer=document.getElementById("avatarLayer");
+const scene=document.getElementById("scene");
+const stage=document.getElementById("stage");
+const actions=document.getElementById("actions");
+
+const state={persona:"a",trail:[],animating:false,
+  reduced:window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  muted:false,cameraY:1290,camZoom:1,vb:[0,1290,600,700],zoomedOut:false,
+  ghostG:null,ghostTimer:null,routeOverlay:null,avX:0,avY:0,
+  qz:null,
+  found:new Set(),mastered:false,masterJust:false,lastRoute:null,lastNew:false};
+
+// ---- sound + haptic ----
+let actx=null;
+function bp(freq,start,dur,vol){
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.type="triangle"; o.frequency.value=freq;
+  g.gain.setValueAtTime(0,start); g.gain.linearRampToValueAtTime(vol,start+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
+  o.connect(g); g.connect(actx.destination); o.start(start); o.stop(start+dur+0.03);
+}
+function sound(kind){
+  if(state.muted)return;
+  try{ if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime;
+    if(kind==="door") bp(520,t,0.13,0.045);
+    else if(kind==="finish")[523,659,784,1047].forEach((f,i)=>bp(f,t+i*0.1,0.2,0.05));
+    else if(kind==="master")[523,659,784,1047,1319,1568].forEach((f,i)=>bp(f,t+i*0.09,0.22,0.05));
+    else if(kind==="wrong")[330,262].forEach((f,i)=>bp(f,t+i*0.12,0.18,0.05));
+  }catch(e){}
+}
+function buzz(p){ if(navigator.vibrate&&!state.muted){try{navigator.vibrate(p);}catch(e){}} }
+
+
+
+// Crowd applause: many short noise bursts (single claps) scattered over ~1.8s.
+function applause(){
+  if(state.muted)return;
+  try{ if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    const t0=actx.currentTime;
+    for(let i=0;i<70;i++){
+      const when=t0+Math.random()*1.8;
+      const len=0.04+Math.random()*0.03;
+      const n=Math.floor(actx.sampleRate*len);
+      const buf=actx.createBuffer(1,n,actx.sampleRate);
+      const ch=buf.getChannelData(0);
+      for(let s=0;s<n;s++)ch[s]=(Math.random()*2-1)*Math.pow(1-s/n,2.2);
+      const src=actx.createBufferSource(); src.buffer=buf;
+      const bp=actx.createBiquadFilter(); bp.type="bandpass";
+      bp.frequency.value=1300+Math.random()*1700; bp.Q.value=0.7;
+      const g=actx.createGain(); g.gain.value=0.05+Math.random()*0.05;
+      src.connect(bp); bp.connect(g); g.connect(actx.destination);
+      src.start(when);
+    }
+  }catch(e){}
+}
+
+function buildFigure(parent,persona,scale,filterId){
+  const g=el("g",{},parent);
+  // filter intentionally not applied: iOS Safari renders these filters invisible
+  const man = persona==="a";
+  el("ellipse",{cx:0,cy:20,rx:10,ry:3,fill:"rgba(31,56,100,.18)"},g);
+  if(man){
+    const shirt="#2E8B8B", trous="#1F3864";
+    el("rect",{class:"leg leg-l",x:-4.7,y:2,width:3.8,height:16,rx:1.8,fill:trous},g);
+    el("rect",{class:"leg leg-r",x:0.9,y:2,width:3.8,height:16,rx:1.8,fill:trous},g);
+    el("rect",{class:"arm arm-l",x:-9.2,y:-9,width:3,height:12,rx:1.5,fill:shirt,stroke:COL.ink,"stroke-width":1},g);
+    el("rect",{class:"arm arm-r",x:6.2,y:-9,width:3,height:12,rx:1.5,fill:shirt,stroke:COL.ink,"stroke-width":1},g);
+    el("rect",{class:"torso",x:-7.2,y:-10,width:14.4,height:15,rx:5,fill:shirt,stroke:COL.ink,"stroke-width":1.9},g);
+    const head=el("g",{class:"head"},g);
+    el("circle",{cx:0,cy:-17,r:6.6,fill:"#F2D9B8",stroke:COL.ink,"stroke-width":1.9},head);
+    el("path",{d:"M-6.8,-17 a6.8,6.8 0 0 1 13.6,0.4 l-1.4,0.8 a5.3,5.3 0 0 0 -10.7,0 z",fill:COL.ink},head);
+  } else {
+    const abaya="#5B3A6E", legc="#E0B68A";
+    el("rect",{class:"leg leg-l",x:-4.2,y:2,width:3.4,height:19,rx:1.7,fill:legc,stroke:COL.ink,"stroke-width":0.8},g);
+    el("rect",{class:"leg leg-r",x:0.8,y:2,width:3.4,height:19,rx:1.7,fill:legc,stroke:COL.ink,"stroke-width":0.8},g);
+    el("path",{class:"torso",d:"M-6.8,-10 L6.8,-10 L12,16 L-12,16 Z",fill:abaya,stroke:COL.ink,"stroke-width":1.9,"stroke-linejoin":"round"},g);
+    el("rect",{class:"arm arm-l",x:-9.2,y:-9,width:3,height:12,rx:1.5,fill:abaya,stroke:COL.ink,"stroke-width":1},g);
+    el("rect",{class:"arm arm-r",x:6.2,y:-9,width:3,height:12,rx:1.5,fill:abaya,stroke:COL.ink,"stroke-width":1},g);
+    el("path",{d:"M-7.2,-18 q-5.5,9 -2.6,19 l3.4,-0.6 q-2.4,-9 0.3,-16.5 z",fill:COL.ink},g);
+    el("path",{d:"M7.2,-18 q5.5,9 2.6,19 l-3.4,-0.6 q2.4,-9 -0.3,-16.5 z",fill:COL.ink},g);
+    const head=el("g",{class:"head"},g);
+    el("circle",{cx:0,cy:-17,r:6.6,fill:"#F2D9B8",stroke:COL.ink,"stroke-width":1.9},head);
+    el("path",{d:"M-7,-17 a7,7.4 0 0 1 14,0 l-1.2,1 a5.6,5.6 0 0 0 -11.6,0 z",fill:COL.ink},head);
+  }
+  if(scale)g.setAttribute("transform","scale("+scale+")");
+  return g;
+}
+function guideFilter(svg,id){
+  const defs=el("defs",{},svg);
+  const f=el("filter",{id,x:"-40%",y:"-40%",width:"180%",height:"180%"},defs);
+  el("feTurbulence",{type:"fractalNoise",baseFrequency:"0.052",numOctaves:"2",seed:"11",result:"n"},f);
+  el("feDisplacementMap",{in:"SourceGraphic",in2:"n",scale:"2.4"},f);
+}
+
+const avatar=el("g",{class:"av-idle"},avLayer);
+let facingG=el("g",{},avatar);
+let figG;
+function makeAvatar(){ facingG.innerHTML=""; figG=buildFigure(facingG,state.persona,null,"roughFig"); }
+function placeAvatar(x,y){state.avX=x;state.avY=y;avatar.setAttribute("transform","translate("+x+","+y+")");}
+function setRun(on){ avatar.classList.toggle("av-run",on); avatar.classList.toggle("av-idle",!on); }
+function setLooking(on){ avatar.classList.toggle("looking",on); }
+function setMood(m){
+  avatar.classList.remove("av-dance","av-sad");
+  if(m==="happy")avatar.classList.add("av-dance");
+  else if(m==="sad"){avatar.classList.add("av-sad");spawnTear();}
+}
+function spawnTear(){
+  if(state.reduced)return;
+  const t=el("circle",{cx:state.avX+5,cy:state.avY-13,r:1.8,fill:"#7FB3D8",stroke:COL.ink,"stroke-width":0.6},avLayer);
+  const t0=performance.now();
+  (function f(now){const p=(now-t0)/700;if(p>=1){t.remove();return;}
+    t.setAttribute("cy",state.avY-13+24*p);t.setAttribute("opacity",1-p);requestAnimationFrame(f);})(t0);
+}
+function setFacing(dir){
+  facingG.style.transition="transform .26s ease";
+  facingG.style.transformBox="fill-box"; facingG.style.transformOrigin="50% 50%";
+  facingG.style.transform = dir==="south" ? "scaleX(-1)" : "scaleX(1)";
+}
+
+const NUDGE_DELAY=3500; // ms of inactivity at a step before each nudge stage
+let nudgeTimer=null, nudgeTimer2=null, nudgeEl=null;
+function clearNudge(){
+  if(nudgeTimer){clearTimeout(nudgeTimer);nudgeTimer=null;}
+  if(nudgeTimer2){clearTimeout(nudgeTimer2);nudgeTimer2=null;}
+  if(nudgeEl){nudgeEl.remove();nudgeEl=null;}
+  avatar.classList.remove("av-wave");
+}
+function armNudge(){ clearNudge(); nudgeTimer=setTimeout(showNudge,NUDGE_DELAY); }
+function showNudge(){            // stage 1 — wave only, no words
+  if(state.animating)return;
+  avatar.classList.add("av-wave");
+  nudgeTimer2=setTimeout(showNudgeText,NUDGE_DELAY);
+}
+function showNudgeText(){        // stage 2 — words appear after a further delay
+  if(nudgeEl||state.animating)return;
+  const ng=el("g",{},avatar); nudgeEl=ng;
+  const bob=el("g",{class:"nudge-bob"},ng);
+  el("rect",{x:-40,y:-58,width:80,height:17,rx:8,fill:COL.ink,stroke:COL.gold,"stroke-width":1.2},bob);
+  el("text",{x:0,y:-45.5,"text-anchor":"middle","font-size":10,"font-weight":700,fill:"#F6F1E7","font-family":"Segoe UI"},bob).textContent="Tap to continue";
+  el("path",{d:"M-5,-34 L0,-39 L5,-34",fill:"none",stroke:COL.gold,"stroke-width":2.4,"stroke-linecap":"round","stroke-linejoin":"round"},bob);
+}
+
+function dust(x,y){
+  if(state.reduced)return;
+  const d=el("circle",{cx:x+(Math.random()*8-4),cy:y+9,r:1.6+Math.random()*2.2,fill:"rgba(31,56,100,.22)"},world);
+  const t0=performance.now(),dy=10+Math.random()*8,dx=(Math.random()*6-3);
+  (function f(now){const p=(now-t0)/620;if(p>=1){d.remove();return;}
+    d.setAttribute("cy",y+9+dy*p);d.setAttribute("cx",x+dx*p);d.setAttribute("opacity",.22*(1-p));requestAnimationFrame(f);})(t0);
+}
+
+// Metro-style road: vertical run -> 45-degree diagonal -> vertical run, rounded corners.
+// Keeps the hand-drawn feel via the rough filter applied where roads are drawn.
+function roadPath(from,to){
+  const sx=from.x, sy=from.y, ex=to.x, ey=to.y+4;
+  const dx=ex-sx, adx=Math.abs(dx), dy=sy-ey;
+  if(adx<2) return `M ${sx} ${sy} L ${ex} ${ey}`;          // straight vertical
+  const v=dy-adx;
+  if(Math.abs(v)<2||v<0) return `M ${sx} ${sy} L ${ex} ${ey}`; // pure (or near) diagonal
+  const v1=v*0.55, v2=v-v1, s=dx>0?1:-1;
+  const r=Math.min(16,v1*0.9,v2*0.9,adx*0.45), k=r*0.7071;
+  const c1y=sy-v1, c2y=ey+v2;
+  return "M "+sx+" "+sy
+    +" L "+sx+" "+(c1y+r).toFixed(1)
+    +" Q "+sx+" "+c1y.toFixed(1)+" "+(sx+s*k).toFixed(1)+" "+(c1y-k).toFixed(1)
+    +" L "+(ex-s*k).toFixed(1)+" "+(c2y+k).toFixed(1)
+    +" Q "+ex+" "+c2y.toFixed(1)+" "+ex+" "+(c2y-r).toFixed(1)
+    +" L "+ex+" "+ey;
+}
+function edgePath(a,b){ const k=a+">"+b;
+  if(EDGE_OVERRIDE[k])return EDGE_OVERRIDE[k];
+  return roadPath(POS[a],POS[b]); }
+
+function drawGlyph(group,gx,gy,kind){
+  const g=el("g",{filter:"url(#rough2)"},group);
+  const ix=gx, iy=gy, I=COL.ink, G=COL.gold;
+  el("rect",{x:gx-19,y:gy-19,width:38,height:35,rx:7,fill:"#FFFDF6",stroke:I,"stroke-width":2},g);
+  const ig=el("g",{transform:`translate(${gx} ${gy}) scale(1.2) translate(${-gx} ${-gy})`},g);
+  const L=(x1,y1,x2,y2,w,col)=>el("line",{x1,y1,x2,y2,stroke:col||I,"stroke-width":w||1.4,"stroke-linecap":"round"},ig);
+  const R=(x,y,w,h,r,fill,sw)=>el("rect",{x,y,width:w,height:h,rx:r||0,fill:fill||"#fff",stroke:I,"stroke-width":sw||1.4},ig);
+  const C=(x,y,r,fill,sw)=>el("circle",{cx:x,cy:y,r,fill:fill||"none",stroke:I,"stroke-width":(sw===undefined?1.4:sw)},ig);
+  if(kind==="review"){
+    L(ix-9,iy+7,ix+6,iy+7,1.4);
+    el("rect",{x:ix-8,y:iy-7,width:4,height:14,rx:0.7,fill:"#C0392B",stroke:I,"stroke-width":1},ig);
+    el("rect",{x:ix-3.5,y:iy-2.5,width:4,height:9.5,rx:0.7,fill:G,stroke:I,"stroke-width":1},ig);
+    el("rect",{x:ix+1,y:iy+1.5,width:4,height:5.5,rx:0.7,fill:"#2E9B57",stroke:I,"stroke-width":1},ig);
+    C(ix+3.5,iy-1,4.6,"rgba(246,241,231,.45)",1.8);
+    L(ix+6.9,iy+2.4,ix+9.8,iy+5.4,2.2);
+  } else if(kind==="create"){
+    L(ix-9,iy+8,ix+9,iy+8,1.6);
+    el("rect",{x:ix-7.5,y:iy-8,width:4.6,height:16,rx:0.8,fill:"#C0392B",stroke:I,"stroke-width":1.1},ig);
+    el("rect",{x:ix-2.3,y:iy-3,width:4.6,height:11,rx:0.8,fill:G,stroke:I,"stroke-width":1.1},ig);
+    el("rect",{x:ix+2.9,y:iy+2,width:4.6,height:6,rx:0.8,fill:"#2E9B57",stroke:I,"stroke-width":1.1},ig);
+  } else if(kind==="rely"){
+    R(ix-7,iy-8,14,17,2);
+    L(ix-4,iy-3,ix+4,iy-3); L(ix-4,iy,ix+2,iy);
+    el("path",{d:`M ${ix-4} ${iy+3} L ${ix-1} ${iy+6} L ${ix+5} ${iy-2}`,fill:"none",stroke:G,"stroke-width":2.6,"stroke-linecap":"round","stroke-linejoin":"round"},ig);
+  } else if(kind==="adjust"){
+    R(ix-7,iy-8,14,17,2);
+    L(ix-4,iy-5,ix-4,iy-2,1.6,"#2E9B57"); L(ix-5.5,iy-3.5,ix-2.5,iy-3.5,1.6,"#2E9B57");
+    L(ix-1,iy-3.5,ix+4.5,iy-3.5,1.3);
+    L(ix-4.5,iy+4,ix+4.5,iy+4,1.3);
+    L(ix-5.5,iy+5.5,ix+5.5,iy+2.5,1.7,"#C0392B");
+  } else if(kind==="matrix"){
+    R(ix-8,iy-8,16,16,1.5);
+    L(ix-8,iy-2.7,ix+8,iy-2.7,1); L(ix-8,iy+2.7,ix+8,iy+2.7,1);
+    L(ix-2.7,iy-8,ix-2.7,iy+8,1); L(ix+2.7,iy-8,ix+2.7,iy+8,1);
+    el("rect",{x:ix+2.7,y:iy-8,width:5.3,height:5.3,fill:G},ig);
+    el("rect",{x:ix-8,y:iy+2.7,width:5.3,height:5.3,fill:"rgba(201,162,39,.25)"},ig);
+  } else if(kind==="program"){
+    R(ix-8,iy-8,15,17,1.5);
+    el("path",{d:`M ${ix+4} ${iy-8} l 3 0 l 0 3 z`,fill:"rgba(31,56,100,.18)"},ig);
+    [-4,0,4].forEach(dy=>{ C(ix-4.5,iy+dy,1.3,G,0); L(ix-1.5,iy+dy,ix+4.5,iy+dy,1.2); });
+  } else if(kind==="conduct"){
+    R(ix-8,iy-8,16,17,2); el("rect",{x:ix-3,y:iy-10,width:6,height:3,rx:1,fill:I},ig);
+    [-3.5,1,5.5].forEach(dy=>{
+      el("path",{d:`M ${ix-5.5} ${iy+dy} l 1.6 1.8 l 3 -3.8`,fill:"none",stroke:G,"stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"},ig);
+      L(ix+0.5,iy+dy,ix+5,iy+dy,1.3);
+    });
+  } else {
+    C(ix,iy,5,"rgba(31,56,100,.1)",1.8);
+  }
+  return g;
+}
+
+const LBL={w:165,wrapN:19,fs:12,lh:15};
+function labelCard(group,pos,text,side){
+  const lines=wrap(text,LBL.wrapN), w=LBL.w, h=lines.length*LBL.lh+13;
+  const lx=side==="right"?pos.x+24:pos.x-24-w, ly=pos.y-h/2-6, cxw=lx+w/2;
+  const g=el("g",{},group);
+  el("rect",{x:lx,y:ly,width:w,height:h,rx:7,fill:"#FFFDF6",stroke:COL.ink,"stroke-width":1.6,filter:"url(#rough2)"},g);
+  const t=el("text",{x:cxw,y:ly+18,"text-anchor":"middle","font-size":LBL.fs,fill:COL.ink,"font-family":"Segoe UI"},g);
+  lines.forEach((ln,i)=>{const ts=el("tspan",{x:cxw,dy:i?LBL.lh:0},t);ts.textContent=ln;});
+  return g;
+}
+// Compact caption used in the finale views: glyph above the node, short card below it.
+function ghostCard(g,cx,ty,text){
+  const lines=wrap(text,16), w=118, h=lines.length*11.5+10;
+  el("rect",{x:cx-w/2,y:ty,width:w,height:h,rx:6,fill:"#FFFDF6",stroke:COL.ink,"stroke-width":1.2,filter:"url(#rough2)"},g);
+  const t=el("text",{x:cx,y:ty+13,"text-anchor":"middle","font-size":9.5,fill:COL.ink,"font-family":"Segoe UI"},g);
+  lines.forEach((ln,i)=>{const ts=el("tspan",{x:cx,dy:i?11.5:0},t);ts.textContent=ln;});
+}
+function compactStep(g,id){
+  const node=PROCESS.nodes[id], p=POS[id];
+  drawGlyph(g,p.x,p.y-16,node.icon);
+  ghostCard(g,p.x,p.y+10,node.label);
+}
+
+function current(){return state.trail[state.trail.length-1];}
+function nextPos(toId){const p=POS[toId]||{x:300,y:900};return {x:p.x,y:p.y};}
+
+function startJourney(){
+  document.getElementById("start").style.display="none";
+  document.querySelector(".goalchip").style.display="flex";
+  markerLayer.innerHTML="";
+  makeAvatar();
+  const pos={x:CENTER,y:START_Y};
+  state.trail.push({nodeId:"start",pos,group:el("g",{},world),road:null,branchIndex:null});
+  // Open with the avatar low in the frame (matching the landing pose); the camera
+  // eases toward its mid-frame anchor as the journey gets under way.
+  placeAvatar(pos.x,pos.y); setRun(false); setLooking(false); setMood(null);
+  state.cameraY=clamp(START_Y-VIEW_H*0.78,0,WORLD_H-VIEW_H); applyCam();
+  setTimeout(()=>advance(PROCESS.nodes.start.next),380);
+}
+
+function animateAlong(roadEl,dir,cb){
+  state.animating=true; lockActions(true); avatar.style.cursor="default"; setLooking(false); clearNudge(); clearAllCues();
+  let len=0; try{ len=roadEl.getTotalLength(); }catch(_){ len=0; }
+  if(!isFinite(len)||len<0) len=0;
+  const dur=Math.min(1700,520+len*1.05)||520;
+  setRun(true); setFacing(dir==="back"?"south":"north");
+  const t0=performance.now();
+  let done=false;
+  function finishMove(){
+    if(done)return; done=true;
+    if(failsafe)clearTimeout(failsafe);
+    setRun(false); if(dir==="back")setFacing("north");
+    state.animating=false;
+    try{ cb&&cb(); }catch(err){ try{console.error("RBIA arrival:",err);}catch(_){} }
+  }
+  // FAILSAFE: even if a frame throws or dur/len go bad, the move always finishes
+  // and state.animating ALWAYS clears — so no rAF poll can spin forever.
+  const failsafe=setTimeout(finishMove, (isFinite(dur)?dur:520)+1500);
+  (function frame(now){
+    if(done)return;
+    let p=Math.min(1,(now-t0)/dur); if(!isFinite(p)) p=1;
+    const e=easeIO(p), tt=dir==="back"?(1-e):e;
+    let pt=null; try{ pt=roadEl.getPointAtLength(tt*len); }catch(_){ pt=null; }
+    if(pt&&isFinite(pt.x)&&isFinite(pt.y)){
+      const hop=(p>=1||state.reduced)?0:Math.abs(Math.sin((now-t0)*0.017))*7;
+      placeAvatar(pt.x,pt.y-hop);
+      if(Math.random()<0.34)dust(pt.x,pt.y);
+      camStep(pt.y);
+    }
+    if(p<1)requestAnimationFrame(frame);
+    else finishMove();
+  })(t0);
+}
+
+// In the recall test, doors/steps are handled by the static quiz overlay; the journey
+// itself never runs in quiz mode now, so advance is the plain walking version.
+function advance(toId,branchIndex){
+  realAdvance(toId,branchIndex);
+}
+function realAdvance(toId,branchIndex){
+  const from=current(); const toNode=PROCESS.nodes[toId];
+  const pos=nextPos(toId);
+  const g=el("g",{},world);
+  const road=el("path",{d:edgePath(from.nodeId,toId),fill:"none",stroke:COL.road,
+    "stroke-width":18,"stroke-linecap":"round"},g);
+  const station={nodeId:toId,pos,group:g,road,branchIndex,markerDrawn:false};
+  animateAlong(road,"forward",()=>{
+    try{
+      drawStationMarker(station,toNode);
+      state.trail.push(station);
+      revealNodeArrival(station,toNode);
+    }catch(err){
+      state.animating=false;
+      if(current()!==station)state.trail.push(station);
+      try{ renderControls(toNode); }catch(e2){}
+    }
+  });
+}
+
+function drawStationMarker(station,node){
+  if(station.markerDrawn)return; station.markerDrawn=true;
+  if(node.type==="step"){
+    const side=station.pos.x<=CENTER?"right":"left";
+    station.card=labelCard(station.group,station.pos,node.label,side);
+    station.card.style.cursor="pointer";
+    station.card.addEventListener("click",tapAdvance);
+    const ll=wrap(node.label,LBL.wrapN), lw=LBL.w, lh=ll.length*LBL.lh+13;
+    const llx=side==="right"?station.pos.x+24:station.pos.x-24-lw;
+    const gcx=llx+lw/2, lty=station.pos.y-lh/2-6;
+    const h=drawGlyph(station.group,gcx,lty-22,node.icon);
+    h.style.cursor="pointer"; h.addEventListener("click",tapAdvance);
+    station.glyph=h;
+    if(node.final)station.finishG=drawFinish(station.group,station.pos);
+    // Sequence badge (drawn last so it sits on top): numbers steps in walk order so
+    // the final step "Conduct the audit engagement" reads as last despite the upward map.
+    const stepNum=state.trail.filter(s=>{const m=PROCESS.nodes[s.nodeId];return m&&m.type==="step";}).length+1;
+    const bx=station.pos.x, by=node.final?station.pos.y+34:station.pos.y;
+    const badge=el("g",{},station.group); station.badge=badge;
+    el("circle",{cx:bx,cy:by,r:10,fill:COL.ink,stroke:COL.gold,"stroke-width":2},badge);
+    el("text",{x:bx,y:by+3.6,"text-anchor":"middle","font-size":11.5,"font-weight":800,
+      fill:"#FFFFFF","font-family":"Segoe UI"},badge).textContent=String(stepNum);
+  }
+}
+function tapAdvance(){ const c=current(); if(!c)return;
+  if(state.animating)return;
+  const n=PROCESS.nodes[c.nodeId]; if(n.type==="step"&&n.next)advance(n.next); }
+
+function routeOfTrail(){
+  return ROUTES.find(r=>state.trail.some(s=>s.nodeId===r.node))||ROUTES[0];
+}
+
+function revealNodeArrival(station,node){
+  setLooking(false);
+  if(node.type==="decision"){ placeAvatar(station.pos.x,station.pos.y+24);
+    renderDecisionUI(station,node); renderControls(node); setLooking(true); }
+  else if(node.final){
+    const rt=routeOfTrail();
+    state.lastRoute=rt; state.lastNew=!state.found.has(rt.id);
+    state.found.add(rt.id);
+    const wasMaster=state.mastered;
+    state.mastered=(state.found.size===ROUTES.length);
+    state.masterJust=state.mastered&&!wasMaster;
+    sound(state.masterJust?"master":"finish"); buzz([12,45,12,45]);
+    finishFlourish();
+    if(state.masterJust&&!state.reduced)setTimeout(finishFlourish,500);
+    renderControls(node);
+    setTimeout(showFullRoute,820);
+  }
+  else { renderControls(node); }
+}
+
+const DEC={w:176,wrapN:20,fs:12,lh:15};
+function decisionPromptCard(g,p,side,prompt){
+  const lines=wrap(prompt,DEC.wrapN), w=DEC.w, h=lines.length*DEC.lh+16;
+  const lx=side==="right"?p.x+30:p.x-30-w, ly=p.y+8, cxw=lx+w/2;
+  el("path",{d:`M ${side==="right"?lx:lx+w} ${ly+12} l ${side==="right"?-9:9} -7 l 0 14 z`,fill:"#FFF7DD",stroke:COL.ink,"stroke-width":1.6},g);
+  el("rect",{x:lx,y:ly,width:w,height:h,rx:8,fill:"#FFF7DD",stroke:COL.ink,"stroke-width":1.8,filter:"url(#rough2)"},g);
+  const t=el("text",{x:cxw,y:ly+19,"text-anchor":"middle","font-size":DEC.fs,"font-weight":600,fill:COL.ink,"font-family":"Segoe UI"},g);
+  lines.forEach((ln,i)=>{const ts=el("tspan",{x:cxw,dy:i?DEC.lh:0},t);ts.textContent=ln;});
+}
+
+function renderDecisionUI(station,node){
+  if(station.deco){station.deco.remove();}
+  if(station.chosenMark){station.chosenMark.remove();station.chosenMark=null;}
+  const g=el("g",{},station.group); station.deco=g; station.doorEls=[];
+  const p=station.pos, offs=doorOffsets(node.branches.length), baseY=p.y-26;
+  node.branches.forEach((br,i)=>{
+    const cx=p.x+offs[i];
+    const dg=el("g",{class:"door"},g); dg.addEventListener("click",()=>choose(i));
+    el("path",{class:"door-frame",d:`M ${cx-14} ${baseY} L ${cx-14} ${baseY-42} A 14 14 0 0 1 ${cx+14} ${baseY-42} L ${cx+14} ${baseY} Z`,
+      fill:"#FFFDF6",stroke:COL.ink,"stroke-width":2.6,filter:"url(#rough2)"},dg);
+    el("path",{class:"door-panel",
+      d:`M ${cx-11.5} ${baseY-2} L ${cx-11.5} ${baseY-42} A 11.5 11.5 0 0 1 ${cx+11.5} ${baseY-42} L ${cx+11.5} ${baseY-2} Z`,
+      fill:"rgba(31,56,100,.10)",stroke:COL.ink,"stroke-width":1.5},dg);
+    el("line",{x1:cx-8,y1:baseY-15,x2:cx+8,y2:baseY-15,stroke:COL.ink,"stroke-width":.8,opacity:.4},dg);
+    el("line",{x1:cx-8,y1:baseY-29,x2:cx+8,y2:baseY-29,stroke:COL.ink,"stroke-width":.8,opacity:.4},dg);
+    el("circle",{cx:cx+8,cy:baseY-22,r:1.7,fill:COL.ink},dg);
+    // entry cue: double chevron at the doorstep, same language as the movement cues
+    const ec=el("g",{transform:"translate("+cx+","+(baseY+12)+") rotate(-90)"},dg);
+    el("circle",{r:8.5,fill:"#FFFDF6",stroke:COL.ink,"stroke-width":1.3,opacity:.9,filter:"url(#rough2)"},ec);
+    el("path",{d:"M0.8,-3.6 L5.6,0 L0.8,3.6 M-4,-3.6 L0.8,0 L-4,3.6",fill:"none",stroke:COL.ink,
+      "stroke-width":1.9,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.9},ec);
+    el("rect",{x:cx-22,y:baseY-73,width:44,height:17,rx:6,fill:COL.ink},dg);
+    el("text",{x:cx,y:baseY-60.5,"text-anchor":"middle","font-size":11,"font-weight":800,fill:"#F6F1E7","font-family":"Segoe UI"},dg).textContent=br.label;
+    station.doorEls[i]=dg;
+  });
+  const side=p.x<=CENTER?"right":"left";
+  decisionPromptCard(g,p,side,node.prompt);
+}
+function hideDecisionUI(station){ if(station.deco){station.deco.remove();station.deco=null;} station.doorEls=null; }
+
+function drawChosenDoor(station,node,branchIndex){
+  if(station.chosenMark){station.chosenMark.remove();}
+  const g=el("g",{},markerLayer); station.chosenMark=g;
+  const p=station.pos, baseY=p.y-26;
+  const offs=doorOffsets(node.branches.length);
+  const cx=p.x+offs[branchIndex];
+  const br=node.branches[branchIndex];
+  el("path",{d:`M ${cx-14} ${baseY} L ${cx-14} ${baseY-42} A 14 14 0 0 1 ${cx+14} ${baseY-42} L ${cx+14} ${baseY} Z`,
+    fill:"#FFFDF6",stroke:COL.ink,"stroke-width":2.4,filter:"url(#rough2)"},g);
+  el("path",{d:`M ${cx-11.5} ${baseY-2} L ${cx-11.5} ${baseY-42} A 11.5 11.5 0 0 1 ${cx+11.5} ${baseY-42} L ${cx+11.5} ${baseY-2} Z`,
+    fill:"rgba(201,162,39,.20)",stroke:COL.ink,"stroke-width":1.4},g);
+  el("circle",{cx:cx,cy:baseY-21,r:7,fill:COL.gold,stroke:COL.ink,"stroke-width":1.6},g);
+  el("text",{x:cx,y:baseY-17,"text-anchor":"middle","font-size":9,"font-weight":800,fill:COL.ink,"font-family":"Segoe UI"},g).textContent="\u2713";
+  el("rect",{x:cx-26,y:baseY-74,width:52,height:18,rx:7,fill:COL.gold,stroke:COL.ink,"stroke-width":1.4},g);
+  el("text",{x:cx,y:baseY-61,"text-anchor":"middle","font-size":11,"font-weight":800,fill:COL.ink,"font-family":"Segoe UI"},g).textContent=br.label;
+  const side=p.x<=CENTER?"right":"left";
+  const pg=el("g",{},g);
+  decisionPromptCard(pg,p,side,node.prompt);
+  station.promptCard=pg;
+}
+
+function choose(i){
+  if(state.animating)return;
+  const dec=current(), node=PROCESS.nodes[dec.nodeId];
+  if(node.type!=="decision")return;
+  setLooking(false); state.animating=true;
+  sound("door"); buzz(14);
+  const br=node.branches[i];
+  const chosen=dec.doorEls&&dec.doorEls[i];
+  if(chosen){ chosen.style.transition="transform .2s ease";
+    chosen.style.transformBox="fill-box"; chosen.style.transformOrigin="center bottom"; chosen.style.transform="scale(1.14)"; }
+  lockActions(true);
+  setTimeout(()=>{ state.animating=false; hideDecisionUI(dec); drawChosenDoor(dec,node,i); advance(br.to,i); },260);
+}
+
+function reverse(){
+  if(state.animating||state.trail.length<=1)return;
+  if(state.zoomedOut){ restoreScrollThen(doReverse); return; }
+  doReverse();
+}
+function doReverse(){
+  if(state.trail.length<=1)return;
+  const leaving=state.trail.pop();
+  const landing=current();
+  hideDecisionUI(leaving);
+  animateAlong(leaving.road,"back",()=>{
+    if(leaving.group&&leaving.group.parentNode)leaving.group.remove();
+    const lNode=PROCESS.nodes[landing.nodeId];
+    if(lNode.type==="start"){ backToStart(); return; }
+    if(lNode.type==="decision"){ placeAvatar(landing.pos.x,landing.pos.y+24);
+      renderDecisionUI(landing,lNode); renderControls(lNode); setLooking(true); }
+    else renderControls(lNode);
+  });
+}
+function backToStart(){
+  clearFinaleHero();
+  hideMapTitle();
+  closeMCQ();
+  const qs=document.getElementById("quizSummary"); if(qs)qs.remove();
+  state.quiz=null;
+  state.trail=[]; state.animating=false; state.zoomedOut=false;
+  if(state.ghostTimer){clearTimeout(state.ghostTimer);state.ghostTimer=null;}
+  state.ghostG=null; state.routeOverlay=null;
+  world.innerHTML=""; markerLayer.innerHTML=""; document.getElementById("confetti").innerHTML=""; actions.innerHTML="";
+  clearNudge(); hideTally(); setMood(null);
+  state.camZoom=1;
+  state.cameraY=1290; document.querySelector(".goalchip").style.display="none";
+  applyCam();
+  document.querySelectorAll(".guide").forEach(o=>o.style.display="");
+  const pick=document.querySelector(".start .pick"); if(pick)pick.style.display="";
+  const qb=document.getElementById("quizBtn");
+  if(qb)qb.style.display="none";  // testing feature removed
+  document.getElementById("start").style.display="flex";
+}
+
+function drawFinish(group,pos){
+  const g=el("g",{filter:"url(#rough2)"},group);
+  el("line",{x1:pos.x-13,y1:pos.y+4,x2:pos.x-13,y2:pos.y-34,stroke:COL.ink,"stroke-width":2.6},g);
+  el("rect",{x:pos.x-13,y:pos.y-34,width:30,height:18,fill:"#fff",stroke:COL.ink,"stroke-width":2},g);
+  for(let r=0;r<3;r++)for(let c=0;c<5;c++){ if((r+c)%2===0)
+    el("rect",{x:pos.x-13+c*6,y:pos.y-34+r*6,width:6,height:6,fill:COL.ink},g); }
+  el("circle",{cx:pos.x,cy:pos.y+8,r:13,fill:COL.gold,stroke:COL.ink,"stroke-width":2},g);
+  el("text",{x:pos.x,y:pos.y+12,"text-anchor":"middle","font-size":13,"font-weight":800,fill:COL.ink,"font-family":"Segoe UI"},g).textContent="\u2713";
+  return g;
+}
+function finishFlourish(){
+  if(state.reduced)return;
+  const cf=document.getElementById("confetti"); const cols=["#C9A227","#1F3864","#2E8B8B","#C75B7A","#BBD3E8"];
+  for(let i=0;i<60;i++){const d=document.createElement("div");d.className="conf";
+    d.style.left=Math.random()*100+"%";d.style.background=cols[i%cols.length];
+    d.style.transform="rotate("+(Math.random()*360)+"deg)";cf.appendChild(d);
+    const fall=900+Math.random()*900, dx=(Math.random()*120-60), t0=performance.now()+Math.random()*250;
+    (function f(now){if(now<t0){requestAnimationFrame(f);return;}const p=(now-t0)/fall;
+      if(p>=1){d.remove();return;} d.style.top=(p*(stage.clientHeight+30)-16)+"px";
+      d.style.marginLeft=(dx*p)+"px";d.style.opacity=(1-p*p);requestAnimationFrame(f);})(performance.now());
+  }
+}
+
+// Camera: the avatar anchors at mid-frame (50/50 behind/ahead). camZoom is reserved
+// for view-width control; 1 = normal. The viewBox recentres horizontally when zoomed.
+function targetCam(avY){const vh=VIEW_H*(state.camZoom||1);return clamp(avY-vh*0.5,0,WORLD_H-vh);}
+function camTo(avY,instant){const t=targetCam(avY);
+  if(instant||state.reduced){state.cameraY=t;applyCam();return;}
+  const t0=performance.now(),from=state.cameraY,dur=600;
+  (function f(now){const p=Math.min(1,(now-t0)/dur);state.cameraY=from+(t-from)*easeIO(p);
+    applyCam();if(p<1)requestAnimationFrame(f);})(t0);}
+function camStep(avY){const t=targetCam(avY);state.cameraY+=(t-state.cameraY)*0.14;applyCam();}
+function applyVB(){scene.setAttribute("viewBox",state.vb.map(n=>(+n).toFixed(1)).join(" "));}
+function applyCam(){const z=state.camZoom||1,vw=600*z,vh=VIEW_H*z;
+  state.vb=[300-vw/2,state.cameraY,vw,vh];applyVB();}
+// Match the camera window height to the stage's actual pixel ratio so the SVG fills the
+// stage with no distortion or letterboxing — on a tall phone this simply shows more of
+// the vertical map (same horizontal scale), filling the screen and giving the start
+// overlay enough room to display the avatars.
+function fitViewport(){
+  const r=scene.getBoundingClientRect();
+  if(r.width>40&&r.height>40) VIEW_H=Math.min(WORLD_H,Math.max(560,Math.round(600*r.height/r.width)));
+  if(isFinite(state.cameraY)){ if(state.zoomedOut)applyVB(); else applyCam(); }
+}
+function animateVB(target,dur,cb){
+  if(state.reduced){state.vb=target.slice();applyVB();cb&&cb();return;}
+  const from=state.vb.slice(),t0=performance.now();
+  (function f(now){const p=Math.min(1,(now-t0)/dur),e=easeIO(p);
+    state.vb=from.map((v,i)=>v+(target[i]-v)*e);applyVB();
+    if(p<1)requestAnimationFrame(f);else{cb&&cb();}})(t0);}
+
+// ---- route tally ----
+function renderTally(){
+  const t=document.getElementById("tally"); t.innerHTML="";
+  const head=document.createElement("div"); head.className="thead";
+  head.textContent="Risk Assessment"; t.appendChild(head);
+  const row=document.createElement("div"); row.className="tally-row";
+  ROUTES.forEach(r=>{
+    const f=state.found.has(r.id);
+    const d=document.createElement("div"); d.className="tk";
+    d.innerHTML='<svg viewBox="0 0 24 32"><path d="M3,30 L3,13 A9,9 0 0 1 21,13 L21,30 Z" fill="'
+      +(f?r.col:"#FFFDF6")+'" stroke="#1F3864" stroke-width="2"'
+      +(f?'':' stroke-dasharray="3 2"')+'/><text x="12" y="25" text-anchor="middle" font-size="11" font-weight="800" fill="'
+      +(f?r.tcol:"#1F3864")+'">'
+      +(f?"\u2713":"?")+'</text></svg><div class="tkn">'+(f?r.cond:"???")+'</div>';
+    row.appendChild(d);
+  });
+  t.appendChild(row);
+  const line=document.createElement("div"); line.className="tline";
+  if(state.mastered){
+    line.innerHTML='<span class="star">&#9733;</span> All 4 routes walked — Master of the Engagement!';
+  } else {
+    line.textContent="Routes discovered: "+state.found.size+" of 4"
+      +(state.lastNew&&state.lastRoute?(" · New route: "+state.lastRoute.full):"");
+  }
+  t.appendChild(line);
+  t.style.display="flex";
+}
+function hideTally(){ const t=document.getElementById("tally"); t.style.display="none";
+  document.getElementById("finaleChips").innerHTML=""; }
+
+// Draws the territory in compact, uniformly sized cards. With includeVisited=true it
+// renders every node (the All-routes view); walked roads stay solid above the dashed grid,
+// and the doors the player chose are tinted gold.
+function buildTerritory(includeVisited){
+  const g=el("g",{opacity:0});
+  world.insertBefore(g,world.firstChild);
+  const visited=new Set(state.trail.map(s=>s.nodeId));
+  const chosenAt={};
+  state.trail.forEach((s,i)=>{ const n=PROCESS.nodes[s.nodeId];
+    if(n.type==="decision"){ const nx=state.trail[i+1];
+      if(nx&&nx.branchIndex!=null)chosenAt[s.nodeId]=nx.branchIndex; } });
+  GHOST_EDGES.forEach(p=>{
+    el("path",{d:edgePath(p[0],p[1]),fill:"none",stroke:COL.road,
+      "stroke-width":12,"stroke-linecap":"round","stroke-dasharray":"12 9"},g);
+  });
+  // In the all-routes view the walked roads are redrawn here, solid but at the SAME
+  // width as every other road, so all roads sit beneath the boxes as equals;
+  // the originals are hidden while the view is open.
+  if(includeVisited){
+    for(let i=1;i<state.trail.length;i++){
+      const a=state.trail[i-1].nodeId,b=state.trail[i].nodeId;
+      el("path",{d:edgePath(a,b),fill:"none",stroke:COL.road,
+        "stroke-width":12,"stroke-linecap":"round"},g);
+    }
+  }
+  Object.keys(POS).forEach(id=>{
+    if(!includeVisited&&visited.has(id))return;
+    const node=PROCESS.nodes[id], p=POS[id];
+    if(node.type==="step"){ compactStep(g,id); }
+    else if(node.type==="decision"){
+      const offs=doorOffsets(node.branches.length), baseY=p.y-22;
+      node.branches.forEach((br,i)=>{
+        const cx=p.x+offs[i];
+        const isCh=chosenAt[id]===i;
+        el("path",{d:`M ${cx-12} ${baseY} L ${cx-12} ${baseY-34} A 12 12 0 0 1 ${cx+12} ${baseY-34} L ${cx+12} ${baseY} Z`,
+          fill:isCh?"rgba(201,162,39,.35)":"#FFFDF6",stroke:COL.ink,"stroke-width":isCh?2.6:2,filter:"url(#rough2)"},g);
+        el("rect",{x:cx-17,y:baseY-49,width:34,height:13,rx:5,fill:isCh?COL.gold:COL.ink},g);
+        el("text",{x:cx,y:baseY-39.5,"text-anchor":"middle","font-size":8.5,"font-weight":700,fill:isCh?COL.ink:"#F6F1E7","font-family":"Segoe UI"},g).textContent=br.label;
+      });
+      ghostCard(g,p.x,p.y+10,node.prompt);
+    }
+  });
+  return g;
+}
+// On-demand full depiction: every route and decision at matching size. The walked-route
+// chips and hero flag step aside so no route dominates; solid roads still mark your path.
+function toggleAllRoutes(){
+  const chips=document.getElementById("finaleChips");
+  if(state.routeOverlay){
+    state.routeOverlay.remove(); state.routeOverlay=null;
+    state.trail.forEach(s=>{ if(s.road)s.road.style.display=""; });
+    chips.style.display="";
+    showFinaleHero();
+  } else {
+    if(state.ghostTimer){clearTimeout(state.ghostTimer);state.ghostTimer=null;}
+    if(state.ghostG){state.ghostG.remove();state.ghostG=null;}
+    clearFinaleHero();
+    chips.style.display="none";
+    state.trail.forEach(s=>{ if(s.road)s.road.style.display="none"; if(s.finishG)s.finishG.style.display="none"; });
+    const endS=state.trail.find(s=>PROCESS.nodes[s.nodeId].final);
+    if(endS)placeAvatar(endS.pos.x+42,endS.pos.y);
+    state.routeOverlay=buildTerritory(true);
+    state.routeOverlay.setAttribute("opacity",1);
+  }
+}
+// Map title shown at the top-left during the finale, replacing the goal chip.
+let mapTitleEl=null;
+function showMapTitle(){
+  if(mapTitleEl)return;
+  const d=document.createElement("div");
+  d.textContent="Risk-Based Internal Auditing Process";
+  d.style.cssText="position:absolute;top:10px;left:12px;z-index:5;font-size:13px;font-weight:800;"
+    +"color:#1F3864;background:rgba(246,241,231,.88);padding:4px 9px;border-radius:8px;"
+    +"border:1.5px solid #1F3864;max-width:46%;line-height:1.3";
+  stage.appendChild(d); mapTitleEl=d;
+}
+function hideMapTitle(){ if(mapTitleEl){mapTitleEl.remove();mapTitleEl=null;} }
+
+// Walked-step captions in the finale are screen-space chips: constant readable size at any zoom.
+// Chips avoid the tally panel AND each other for a clean view on every route.
+function renderFinaleChips(){
+  const box=document.getElementById("finaleChips"); box.innerHTML="";
+  const sw=stage.clientWidth, sh=stage.clientHeight;
+  const vx=state.vb[0],vy=state.vb[1],vw=state.vb[2],vh=state.vb[3];
+  const sb=stage.getBoundingClientRect();
+  const tEl=document.getElementById("tally");
+  let tTop=1e9,tBot=-1e9,tL=1e9,tR=-1e9;
+  if(tEl&&tEl.style.display!=="none"){
+    const tb=tEl.getBoundingClientRect();
+    tTop=tb.top-sb.top; tBot=tb.bottom-sb.top; tL=tb.left-sb.left; tR=tb.right-sb.left;
+  }
+  // Collision-aware placement: chips dodge the tally panel, the hero (flag + avatar), AND each other.
+  const placed=[];
+  const tallyRect=(tEl&&tEl.style.display!=="none")?{left:tL,right:tR,top:tTop,bottom:tBot}:null;
+  let heroRect=null;
+  const fin=state.trail.find(s=>PROCESS.nodes[s.nodeId]&&PROCESS.nodes[s.nodeId].final);
+  if(fin){
+    heroRect={left:(fin.pos.x-65-vx)*sw/vw, right:(fin.pos.x+122-vx)*sw/vw,
+              top:(fin.pos.y-128-vy)*sh/vh, bottom:(fin.pos.y+48-vy)*sh/vh};
+  }
+  function rOverlap(a,b){return a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4;}
+  function collides(r){ if(tallyRect&&rOverlap(r,tallyRect))return true;
+    if(heroRect&&rOverlap(r,heroRect))return true;
+    return placed.some(p=>rOverlap(r,p)); }
+  let fid=0;
+  state.trail.forEach((s,si)=>{
+    const n=PROCESS.nodes[s.nodeId];
+    if(n.type!=="step"&&n.type!=="decision")return;
+    const chip=document.createElement("div"); chip.className="fchip";
+    if(n.type==="step"){
+      const sv=document.createElementNS(SVGNS,"svg");
+      sv.setAttribute("viewBox","-20 -20 40 37");
+      const defs=el("defs",{},sv);
+      const lf=el("filter",{id:"chipRough"+(fid++),x:"-30%",y:"-30%",width:"160%",height:"160%"},defs);
+      el("feTurbulence",{type:"fractalNoise",baseFrequency:"0.03",numOctaves:"2",seed:"3",result:"n"},lf);
+      el("feDisplacementMap",{in:"SourceGraphic",in2:"n",scale:"2"},lf);
+      const gg=drawGlyph(sv,0,0,n.icon);
+      // gg filter omitted for iOS compatibility
+      chip.appendChild(sv);
+      const tx=document.createElement("div"); tx.className="ft"; tx.textContent=n.label;
+      chip.appendChild(tx);
+    } else {
+      chip.style.background="#FFF7DD";
+      const nxt=state.trail[si+1];
+      const bi=(nxt&&nxt.branchIndex!=null)?nxt.branchIndex:null;
+      const ans=(bi!=null&&n.branches[bi])?n.branches[bi].label:null;
+      const tx=document.createElement("div"); tx.className="ft";
+      tx.textContent=n.prompt;
+      if(ans){const b=document.createElement("span");b.className="fans";b.textContent=ans;tx.appendChild(b);}
+      chip.appendChild(tx);
+    }
+    box.appendChild(chip);
+    const x=(s.pos.x-vx)*sw/vw, y=(s.pos.y-vy)*sh/vh;
+    const cw=chip.offsetWidth, ch=chip.offsetHeight, hw=cw/2;
+    const idealL=clamp(x,hw+6,Math.max(hw+6,sw-hw-6))-hw;
+    const clT=t=>clamp(t,6,Math.max(6,sh-ch-6));
+    const idealT=clT(y+9);
+    // Nearest free slot: scan the whole stage and pick the non-colliding position closest
+    // to the node's ideal spot (just below it). With small chips this always finds room,
+    // so finale chips never overlap each other, the tally, or the hero — on any route.
+    let best=null,bestD=Infinity;
+    const maxT=Math.max(6,sh-ch-6), maxL=Math.max(6,sw-cw-6);
+    for(let t=6;t<=maxT;t+=7){
+      for(let l=6;l<=maxL;l+=10){
+        if(collides({left:l,right:l+cw,top:t,bottom:t+ch}))continue;
+        const dl=l-idealL, dt=t-idealT, d=dl*dl+dt*dt*1.25;
+        if(d<bestD){bestD=d;best={l,t};}
+      }
+    }
+    const pos=best||{l:idealL,t:idealT};
+    chip.style.left=pos.l+"px";
+    chip.style.top=pos.t+"px";
+    placed.push({left:pos.l,right:pos.l+cw,top:pos.t,bottom:pos.t+ch});
+    requestAnimationFrame(()=>{chip.style.opacity="1";});
+  });
+}
+// Finale hero: the small finish marker is swapped for a large waving flag, and the
+// avatar grows to match the zoomed-out scale, standing proudly beside it.
+function clearFinaleHero(){
+  if(state.heroRaf){cancelAnimationFrame(state.heroRaf);state.heroRaf=null;}
+  if(state.heroG){state.heroG.remove();state.heroG=null;}
+  const endS=state.trail.find(s=>PROCESS.nodes[s.nodeId]&&PROCESS.nodes[s.nodeId].final);
+  if(endS&&endS.finishG)endS.finishG.style.display="";
+}
+function showFinaleHero(){
+  clearFinaleHero();
+  const endS=state.trail.find(s=>PROCESS.nodes[s.nodeId]&&PROCESS.nodes[s.nodeId].final);
+  if(!endS)return;
+  if(endS.finishG)endS.finishG.style.display="none";
+  const p=endS.pos, K=2.4;
+  const hg=el("g",{},markerLayer); state.heroG=hg;
+  const px=p.x-20, topY=p.y-92;
+  el("line",{x1:px,y1:p.y+6,x2:px,y2:topY,stroke:COL.ink,"stroke-width":5,"stroke-linecap":"round"},hg);
+  el("circle",{cx:px,cy:topY-3,r:4,fill:COL.gold,stroke:COL.ink,"stroke-width":2},hg);
+  const cloth=el("path",{fill:"url(#chk)",stroke:COL.ink,"stroke-width":2.4,"stroke-linejoin":"round"},hg);
+  el("circle",{cx:p.x,cy:p.y+10,r:30,fill:COL.gold,stroke:COL.ink,"stroke-width":4},hg);
+  el("text",{x:p.x,y:p.y+20,"text-anchor":"middle","font-size":30,"font-weight":800,fill:COL.ink,"font-family":"Segoe UI"},hg).textContent="\u2713";
+  avatar.setAttribute("transform","translate("+(p.x+64)+","+(p.y-26)+") scale("+K+")");
+  setRun(false); setLooking(false);
+  const W=70,H=44,A=5.5,N=6;
+  function dPath(ph){
+    let d="M "+px+" "+topY;
+    const ys=[];
+    for(let i=1;i<=N;i++){const x=px+W*i/N, y=topY+Math.sin(ph+i*1.05)*A*(i/N);
+      ys.push(y); d+=" L "+x.toFixed(1)+" "+y.toFixed(1);}
+    d+=" L "+(px+W).toFixed(1)+" "+(ys[N-1]+H).toFixed(1);
+    for(let i=N-1;i>=1;i--){const x=px+W*i/N, y=topY+H+Math.sin(ph+i*1.05+0.7)*A*(i/N);
+      d+=" L "+x.toFixed(1)+" "+y.toFixed(1);}
+    d+=" L "+px+" "+(topY+H)+" Z"; return d;
+  }
+  if(state.reduced){cloth.setAttribute("d",dPath(0.8));return;}
+  (function wave(now){ if(state.heroG!==hg)return;
+    cloth.setAttribute("d",dPath(now*0.004));
+    state.heroRaf=requestAnimationFrame(wave); })(performance.now());
+}
+
+function showFullRoute(){
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  Object.keys(POS).forEach(id=>{const p=POS[id];
+    minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);
+    minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);});
+  // extra bottom padding keeps the lower map clear of the tally panel
+  minX-=130;maxX+=130;minY-=145;maxY+=290;
+  const cx=(minX+maxX)/2,cy=(minY+maxY)/2,aspect=600/VIEW_H;
+  let w=maxX-minX,h=maxY-minY;
+  if(w/h<aspect)w=h*aspect;else h=w/aspect;
+  state.zoomedOut=true;state.animating=true;
+  document.querySelector(".goalchip").style.display="none";
+  showMapTitle();
+  document.getElementById("finaleChips").style.display="";
+  renderTally();
+  animateVB([cx-w/2,cy-h/2,w,h],1000,()=>{
+    state.animating=false;
+    // Hide the walked steps' tiny world labels and replace them with readable chips.
+    // Chosen-door markers are hidden too: the yellow chips carry question + answer.
+    state.trail.forEach(s=>{
+      const n=PROCESS.nodes[s.nodeId];
+      if(n.type==="step"){
+        if(s.card)s.card.style.display="none";
+        if(s.glyph)s.glyph.style.display="none";
+      } else if(n.type==="decision"&&s.chosenMark){
+        s.chosenMark.style.display="none";
+      }
+    });
+    showFinaleHero();
+    renderFinaleChips();
+  });
+}
+function restoreScrollThen(cb){
+  state.zoomedOut=false;
+  if(state.ghostTimer){clearTimeout(state.ghostTimer);state.ghostTimer=null;}
+  if(state.ghostG){state.ghostG.remove();state.ghostG=null;}
+  if(state.routeOverlay){state.routeOverlay.remove();state.routeOverlay=null;}
+  clearFinaleHero();
+  hideMapTitle();
+  document.querySelector(".goalchip").style.display="flex";
+  state.trail.forEach(s=>{
+    if(s.card)s.card.style.display="";
+    if(s.glyph)s.glyph.style.display="";
+    if(s.chosenMark)s.chosenMark.style.display="";
+    if(s.promptCard)s.promptCard.style.display="";
+    if(s.road)s.road.style.display="";
+  });
+  hideTally();
+  state.camZoom=1;
+  const c=current();state.cameraY=targetCam(c.pos.y);
+  placeAvatar(c.pos.x,c.pos.y);
+  state.animating=true;
+  animateVB([0,state.cameraY,600,VIEW_H],520,()=>{state.animating=false;cb&&cb();});
+}
+
+// ---- WhatsApp ----
+const WA_PHONE="966545642689";
+function waUrl(msg){return "https://wa.me/"+WA_PHONE+"?text="+encodeURIComponent(msg);}
+const WA_BASE="Hi Khalil — I just walked the RBIA journey هلا خليل - لقد قمت برحلة المراجعة المرتكزة على المخاطر";
+function waUrlForFinish(){
+  if(state.mastered){
+    return waUrl("Hi Khalil — I mastered all 4 routes of the RBIA journey! هلا خليل — أتقنت المسارات الأربعة في رحلة المراجعة المرتكزة على المخاطر!");
+  }
+  const r=state.lastRoute, n=state.found.size;
+  if(!r)return waUrl(WA_BASE);
+  return waUrl("Hi Khalil — I walked the \""+r.full+"\" route of the RBIA journey ("+n+" of 4 found!) "
+    +"هلا خليل — مشيت مسار \""+r.ar+"\" في رحلة المراجعة المرتكزة على المخاطر (اكتشفت "+n+" من 4)");
+}
+
+// ===================== RECALL TEST (quiz mode) =====================
+// Unlocked only after mastery (all 4 routes walked). The player re-walks every route;
+// each next process step must be earned through a 3-option MCQ. 1 point per first-try
+// correct answer; full mark 15. Happy dance on correct, tears on wrong.
+const QUIZ_PLAN=[
+  {doors:{D1:0,D2:0}},   // Reliable
+  {doors:{D1:0,D2:1}},   // Partly reliable
+  {doors:{D1:0,D2:2}},   // Not reliable
+  {doors:{D1:1}}         // None exists
+];
+const QUIZ_TOTAL=15;
+const STEP_IDS=["S_review","S_own","S_rely","S_repair","S_full","S_prog","S_conduct"];
+let scoreEl=null, mcqEl=null;
+
+function showScoreChip(){
+  if(!scoreEl){
+    scoreEl=document.createElement("div");
+    scoreEl.style.cssText="position:absolute;top:10px;right:12px;z-index:7;font-size:12.5px;font-weight:800;"
+      +"color:#1F3864;background:rgba(255,253,246,.95);padding:5px 10px;border-radius:9px;"
+      +"border:1.5px solid #1F3864;box-shadow:0 2px 8px rgba(31,56,100,.15)";
+    stage.appendChild(scoreEl);
+  }
+  updateScoreChip();
+}
+function updateScoreChip(){ if(scoreEl&&state.quiz)scoreEl.textContent="Score "+state.quiz.earned+" / "+state.quiz.total; }
+function hideScoreChip(){ if(scoreEl){scoreEl.remove();scoreEl=null;} }
+function closeMCQ(){ if(mcqEl){mcqEl.remove();mcqEl=null;} }
+
+// A plan is a list of routes to test. 4 MCQs on Q2 routes, 3 on the No route.
+function planTotal(plan){return plan.reduce((s,p)=>s+(p.doors.D1===0?4:3),0);}
+function startQuiz(){ startQuizWith(QUIZ_PLAN); }
+function startRouteQuiz(idx){ startQuizWith([QUIZ_PLAN[idx]]); }
+let lastQuizPlan=QUIZ_PLAN;
+function startQuizWith(plan){
+  lastQuizPlan=plan;
+  document.getElementById("start").style.display="none";
+  clearFinaleHero(); hideMapTitle(); closeMCQ();
+  state.zoomedOut=false; state.camZoom=1; state.animating=false;
+  if(state.ghostTimer){clearTimeout(state.ghostTimer);state.ghostTimer=null;}
+  state.ghostG=null; state.routeOverlay=null;
+  document.getElementById("confetti").innerHTML="";
+  clearNudge(); hideTally();
+  document.querySelector(".goalchip").style.display="none";
+  state.quiz={plan:plan,ri:0,earned:0,total:planTotal(plan),seen:{}};
+  showScoreChip();
+  renderQuizControls();
+  beginQuizRoute();
+}
+function beginQuizRoute(){
+  closeMCQ();
+  state.trail=[];
+  world.innerHTML=""; markerLayer.innerHTML="";
+  makeAvatar(); setMood(null);
+  const pos={x:CENTER,y:START_Y};
+  state.trail.push({nodeId:"start",pos,group:el("g",{},world),road:null,branchIndex:null});
+  placeAvatar(pos.x,pos.y); setRun(false); setLooking(false);
+  state.cameraY=clamp(START_Y-VIEW_H*0.78,0,WORLD_H-VIEW_H); applyCam();
+  // Precompute this route's full node order (start -> ... -> final) and the door
+  // choices, then walk it with a single resilient driver keyed off an index.
+  const plan=state.quiz.plan[state.quiz.ri];
+  const seq=[]; let id="start";
+  while(id){
+    const n=PROCESS.nodes[id];
+    seq.push(id);
+    if(n.final)break;
+    if(n.type==="decision"){ const bi=plan.doors[id]; id=n.branches[bi].to; }
+    else id=n.next;
+  }
+  state.quiz.seq=seq; state.quiz.qi=0; state.quiz.doors=plan.doors;
+  setTimeout(()=>{ if(state.quiz)quizStep(); },380);
+}
+// Single driver: advance from the node at qi to the next, honouring MCQ gating.
+function quizStep(){
+  if(!state.quiz)return;
+  const seq=state.quiz.seq;
+  if(state.quiz.qi>=seq.length-1){ quizRouteDone(); return; }
+  const curId=seq[state.quiz.qi], nextId=seq[state.quiz.qi+1];
+  const nextNode=PROCESS.nodes[nextId];
+  const go=()=>{ if(!state.quiz)return;
+    state.quizAuto=true; realAdvance(nextId, PROCESS.nodes[curId].type==="decision"?state.quiz.doors[curId]:undefined);
+    state.quizAuto=false;
+    state.quiz.qi++;
+    quizArrivedInQuiz(nextNode);
+  };
+  if(nextNode.type==="step"){
+    // earn the step with an MCQ, then walk to it
+    presentMCQ(nextId,go);
+  } else {
+    go(); // walking onto a decision needs no MCQ
+  }
+}
+function quizArrivedInQuiz(node){
+  // called right after realAdvance kicks off the walk animation; we wait for the
+  // animation to finish via a poll, then react to the arrived node.
+  let polls=0;
+  const wait=()=>{
+    if(!state.quiz)return;
+    // WATCHDOG: if the walk flag hasn't cleared after ~4s of frames, force it and
+    // proceed anyway — the poll can never become a runaway loop.
+    if(state.animating && polls++ < 260){ requestAnimationFrame(wait); return; }
+    state.animating=false;
+    if(node.type==="decision"){
+      const st=current();
+      placeAvatar(st.pos.x,st.pos.y+24);
+      renderDecisionUI(st,node); setLooking(true);
+      const pick=state.quiz.doors[st.nodeId];
+      // briefly show the doors, auto-pick the route's answer, then continue the script
+      setTimeout(()=>{ if(!state.quiz)return;
+        state.quizAuto=true; markChosenForQuiz(st,node,pick); state.quizAuto=false;
+        quizStep();
+      },850);
+    } else if(node.final){
+      quizRouteDone();
+    } else {
+      quizStep(); // a spine step: straight on to earn the next
+    }
+  };
+  requestAnimationFrame(wait);
+}
+function markChosenForQuiz(station,node,i){
+  sound("door"); buzz(14);
+  hideDecisionUI(station);
+  drawChosenDoor(station,node,i);
+}
+function quizRouteDone(){
+  sound("finish"); buzz([12,45,12,45]); finishFlourish();
+  setTimeout(()=>{ if(!state.quiz)return;
+    state.quiz.ri++;
+    if(state.quiz.ri<state.quiz.plan.length)routeInterstitial();
+    else showQuizSummary();
+  },1100);
+}
+// Compatibility shim: any lingering reference routes into the new index-driven stepper.
+function quizArrival(){ if(state.quiz)quizStep(); }
+function renderQuizControls(){
+  actions.innerHTML="";
+  const n=state.quiz?state.quiz.plan.length:1;
+  if(n>1){
+    const lbl=document.createElement("div"); lbl.className="hint";
+    lbl.style.cssText="font-size:11.5px;color:var(--ink);font-weight:700";
+    lbl.textContent="Recall Test · Route "+((state.quiz?state.quiz.ri:0)+1)+" of "+n;
+    actions.appendChild(lbl);
+  }
+  actions.appendChild(btn("Exit Test","ghost",endQuiz));
+}
+function endQuiz(){
+  const qs=document.getElementById("quizSummary"); if(qs)qs.remove();
+  backToStart();
+}
+// MCQ rendered as plain numbered text on the map itself, hovering above the very spot
+// where the answer-station will appear. No box — the territory stays in full view.
+// By the third meeting with the same question, one distractor turns playful.
+const FUNNY=["Catch a bird","Order another karak tea","Take a quick nap","Water the office plants"];
+// Distractors must be mutually exclusive with the right answer: never another step that
+// also sits on the same route (e.g. a later universal step). We group the branch actions
+// as alternatives to one another, and treat the shared spine steps as their own group.
+// A valid distractor is any step NOT in the correct answer's "co-valid" set.
+const COVALID={
+  // The four branch actions are alternatives — only one is right per route, so they are
+  // valid distractors for each other.
+  S_review:["S_review","S_prog","S_conduct"],
+  S_own:["S_own","S_prog","S_conduct"],
+  S_rely:["S_rely","S_prog","S_conduct"],
+  S_repair:["S_repair","S_prog","S_conduct"],
+  S_full:["S_full","S_prog","S_conduct"],
+  // Spine steps share the route with whatever came before, so earlier steps are NOT
+  // valid distractors; only the mutually-exclusive branch siblings are.
+  S_prog:["S_prog","S_conduct"],
+  S_conduct:["S_conduct"]
+};
+const BRANCH_STEPS=["S_review","S_own","S_rely","S_repair","S_full"];
+// Near-synonym pairs read as duplicates in an MCQ, which confuses rather than tests.
+// They must never appear together, so each excludes the other as a distractor.
+const TOO_SIMILAR={ S_own:["S_full"], S_full:["S_own"] };
+function distractorPool(correctId){
+  const exclude=new Set(COVALID[correctId]||[correctId]);
+  (TOO_SIMILAR[correctId]||[]).forEach(id=>exclude.add(id));
+  // For branch steps, the natural distractors are the OTHER branch actions,
+  // minus any near-synonym of the correct answer.
+  if(BRANCH_STEPS.includes(correctId))
+    return BRANCH_STEPS.filter(id=>id!==correctId&&!exclude.has(id)).map(id=>PROCESS.nodes[id].label);
+  // For spine steps, offer any branch action (all mutually exclusive with proceeding).
+  return BRANCH_STEPS.filter(id=>!exclude.has(id)).map(id=>PROCESS.nodes[id].label);
+}
+function presentMCQ(correctId,onDone){
+  state.animating=true; setLooking(true);
+  const p=POS[correctId];
+  const correct=PROCESS.nodes[correctId].label;
+  const seen=state.quiz.seen[correctId]=(state.quiz.seen[correctId]||0)+1;
+  const pool=distractorPool(correctId);
+  const opts=[correct];
+  if(seen>=3)opts.push(FUNNY[Math.floor(Math.random()*FUNNY.length)]);
+  while(opts.length<3&&pool.length){
+    const c=pool[Math.floor(Math.random()*pool.length)];
+    if(!opts.includes(c))opts.push(c);
+    else if(pool.every(x=>opts.includes(x)))break;
+  }
+  // top up with a funny line if the exclusive pool ran dry (keeps 3 options)
+  while(opts.length<3){
+    const f=FUNNY[Math.floor(Math.random()*FUNNY.length)];
+    if(!opts.includes(f))opts.push(f);
+  }
+  // Fisher–Yates shuffle: the correct answer lands on 1, 2 or 3 with equal probability.
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
+    const tmp=opts[i];opts[i]=opts[j];opts[j]=tmp;}
+  let firstTry=true;
+  const grp=el("g",{},markerLayer); mcqEl=grp; grp._btns=[];
+  const cx=clamp(p.x,170,430);
+  el("text",{x:cx,y:p.y-96,"text-anchor":"middle","font-size":10,"font-weight":700,"font-style":"italic",
+    fill:"#C0392B","font-family":"Segoe UI"},grp).textContent="What should you, as the internal auditor, do next?";
+  opts.forEach((lbl,oi)=>{
+    const og=el("g",{},grp); og.style.cursor="pointer";
+    const ty=p.y-74+oi*26;
+    el("rect",{x:cx-150,y:ty-15,width:300,height:24,fill:"rgba(255,255,255,0)"},og);
+    const t=el("text",{x:cx-150,y:ty,"text-anchor":"start","font-size":10.5,"font-weight":700,
+      fill:COL.ink,"font-family":"Segoe UI"},og);
+    t.textContent=(oi+1)+".  "+lbl;
+    const go=()=>{
+      if(!state.quiz||og._dis)return;
+      if(lbl===correct){
+        if(firstTry){state.quiz.earned++; sound("finish");}
+        else sound("door");
+        updateScoreChip();
+        t.setAttribute("fill","#2E9B57");
+        setMood("happy"); buzz(20);
+        grp._btns.forEach(b=>b._dis=true);
+        setTimeout(()=>{ if(!state.quiz)return;
+          setMood(null); closeMCQ(); state.animating=false; onDone(); }, state.reduced?250:1100);
+      } else {
+        firstTry=false;
+        og._dis=true; og.style.cursor="default";
+        t.setAttribute("fill","#C0392B"); t.setAttribute("text-decoration","line-through"); t.setAttribute("opacity",".55");
+        sound("wrong"); setMood("sad"); buzz([30,40,30]);
+        setTimeout(()=>{ if(state.quiz)setMood(null); }, state.reduced?250:1400);
+      }
+    };
+    og._go=go; og.addEventListener("click",go);
+    grp._btns.push(og);
+  });
+}
+function routeInterstitial(){
+  const d=document.createElement("div");
+  d.style.cssText="position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:22;"
+    +"background:#FFFDF6;border:2px solid #1F3864;border-radius:12px;padding:12px 18px;"
+    +"font-weight:800;color:#1F3864;font-size:14px;box-shadow:0 6px 20px rgba(31,56,100,.22);text-align:center";
+  d.textContent="Route "+state.quiz.ri+" of "+state.quiz.plan.length+" complete · Score "+state.quiz.earned+" / "+state.quiz.total;
+  stage.appendChild(d);
+  setTimeout(()=>{ d.remove(); if(state.quiz)beginQuizRoute(); },1500);
+}
+function showQuizSummary(){
+  hideScoreChip(); closeMCQ();
+  const e=state.quiz.earned, tot=state.quiz.total;
+  state.quiz=null;
+  const perfect=(e===tot);
+  const msg = perfect ? "Flawless Understanding of the Sub-Process!"
+    : (e>=Math.ceil(tot*0.8) ? "Strong recall — the sub-process is sticking."
+    : (e>=Math.ceil(tot*0.5) ? "Good effort — walk the route again to sharpen recall."
+    : "Keep practicing — every walk reinforces the sub-process."));
+  if(perfect){ sound("master"); applause(); finishFlourish(); }
+  else if(e===0){ sound("wrong"); }
+  const ov=document.createElement("div"); ov.id="quizSummary";
+  ov.style.cssText="position:absolute;inset:0;z-index:24;background:rgba(246,241,231,.97);"
+    +"display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center";
+  // A clapping figure for each correct answer; none if zero. On a total wipeout, the
+  // crowd rolls sadly on the ground instead.
+  const pal=["#2E8B8B","#5B3A6E","#C9A227"];
+  let crowdHTML="";
+  if(e>0){
+    crowdHTML='<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:2px">'
+      +Array.from({length:e},(_,i)=>'<svg viewBox="-14 -34 28 50" style="width:30px;height:54px" class="clap c'+(i%3)+'">'
+        +'<ellipse cx="0" cy="14" rx="8" ry="2.5" fill="rgba(31,56,100,.16)"/>'
+        +'<rect x="-3.6" y="2" width="3" height="13" rx="1.4" fill="#1F3864"/>'
+        +'<rect x="0.6" y="2" width="3" height="13" rx="1.4" fill="#1F3864"/>'
+        +'<rect x="-6" y="-9" width="12" height="13" rx="4" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="1.6"/>'
+        +'<g class="clap-arm-l"><rect x="-10" y="-8" width="2.6" height="10" rx="1.3" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="0.9"/></g>'
+        +'<g class="clap-arm-r"><rect x="7.4" y="-8" width="2.6" height="10" rx="1.3" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="0.9"/></g>'
+        +'<circle cx="0" cy="-14" r="5.6" fill="#F2D9B8" stroke="#1F3864" stroke-width="1.6"/>'
+        +'</svg>').join("")
+      +'</div>';
+  } else {
+    // Total wipeout: one sad roller per question, lying on the ground.
+    crowdHTML='<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:2px">'
+      +Array.from({length:tot},(_,i)=>'<svg viewBox="-22 -16 44 30" style="width:46px;height:32px" class="roll r'+(i%3)+'">'
+        +'<ellipse cx="0" cy="11" rx="15" ry="2.6" fill="rgba(31,56,100,.14)"/>'
+        +'<g class="roll-body">'
+        +'<rect x="-11" y="-5" width="13" height="11" rx="4" transform="rotate(90 -4.5 0.5)" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="1.6"/>'
+        +'<rect x="3" y="-3.5" width="9" height="2.4" rx="1.2" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="0.8"/>'
+        +'<rect x="3" y="1.6" width="9" height="2.4" rx="1.2" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="0.8"/>'
+        +'<circle cx="-11" cy="0.5" r="5.4" fill="#F2D9B8" stroke="#1F3864" stroke-width="1.6"/>'
+        +'<path d="M-13 -1.4 q2 -2 4 0" fill="none" stroke="#1F3864" stroke-width="1" stroke-linecap="round"/>'
+        +'</g></svg>').join("")
+      +'</div>';
+  }
+  ov.innerHTML=crowdHTML
+    +'<div style="font-size:46px;font-weight:800;color:#1F3864;line-height:1">'+e
+    +' <span style="font-size:20px;color:rgba(31,56,100,.55)">/ '+tot+'</span></div>'
+    +'<div style="font-size:13.5px;font-weight:600;max-width:300px;line-height:1.45">'+msg+'</div>';
+  const row=document.createElement("div");
+  row.style.cssText="display:flex;gap:9px;flex-wrap:wrap;justify-content:center";
+  const rb=document.createElement("button"); rb.className="act primary"; rb.textContent="Retry Test";
+  rb.onclick=()=>{ov.remove();startQuizWith(lastQuizPlan);};
+  row.appendChild(rb);
+  const db=document.createElement("button"); db.className="act primary"; db.textContent="Done";
+  db.onclick=()=>{ov.remove();endQuiz();};
+  row.appendChild(db);
+  ov.appendChild(row);
+  stage.appendChild(ov);
+}
+// ===================== end recall test =====================
+
+// On-map movement cues: twin chevrons behind the traveler (back) and ahead (forward).
+// Forward: chevron, avatar, glyph, label card, keyboard Up/Right/Enter.
+// Backward: ONLY the back chevron, or keyboard Down/Left/Backspace.
+function chevronCue(x,y,ang,onTap){
+  const g=el("g",{class:"cue",transform:"translate("+x.toFixed(1)+","+y.toFixed(1)+") rotate("+ang.toFixed(1)+")"},markerLayer);
+  g.style.cursor="pointer";
+  el("circle",{r:15,fill:"rgba(255,253,246,0)",stroke:"none"},g);
+  el("circle",{r:10.5,fill:"#FFFDF6",stroke:COL.ink,"stroke-width":1.4,opacity:.85,filter:"url(#rough2)"},g);
+  el("path",{d:"M1,-4.5 L7,0 L1,4.5 M-5,-4.5 L1,0 L-5,4.5",fill:"none",stroke:COL.ink,
+    "stroke-width":2.2,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.85},g);
+  g.addEventListener("click",onTap);
+  return g;
+}
+function clearAllCues(){ markerLayer.querySelectorAll(".cue").forEach(n=>n.remove());
+  state.backCue=null; state.fwdCue=null; }
+function clearBackCue(){ if(state.backCue){state.backCue.remove();state.backCue=null;} }
+function clearFwdCue(){ if(state.fwdCue){state.fwdCue.remove();state.fwdCue=null;} }
+function drawBackCue(){
+  clearBackCue();
+  const c=current();
+  if(!c||!c.road||state.trail.length<=1)return;
+  const len=c.road.getTotalLength();
+  const pt=c.road.getPointAtLength(Math.max(0,len-72));
+  const p2=c.road.getPointAtLength(Math.max(0,len-92));
+  const ang=Math.atan2(p2.y-pt.y,p2.x-pt.x)*180/Math.PI;
+  state.backCue=chevronCue(pt.x,pt.y,ang,reverse);
+}
+function drawForwardCue(){
+  clearFwdCue();
+  const c=current(); if(!c)return;
+  const n=PROCESS.nodes[c.nodeId];
+  if(n.type!=="step"||!n.next||!POS[n.next])return;
+  const t=POS[n.next];
+  const dx=t.x-c.pos.x, dy=t.y-c.pos.y, d=Math.sqrt(dx*dx+dy*dy)||1;
+  const x=c.pos.x+dx/d*60, y=c.pos.y+dy/d*60;
+  const ang=Math.atan2(dy,dx)*180/Math.PI;
+  state.fwdCue=chevronCue(x,y,ang,()=>{
+    const cur=current(); if(!cur||state.animating)return;
+    const cn=PROCESS.nodes[cur.nodeId];
+    if(cn.type==="step"&&cn.next)advance(cn.next);
+  });
+}
+
+function btn(label,cls,fn){const b=document.createElement("button");b.className="act "+(cls||"");b.innerHTML=label;b.onclick=fn;return b;}
+function lockActions(on){[...actions.querySelectorAll("button")].forEach(b=>b.disabled=on);}
+// ============ VERIFY UNDERSTANDING (opt-in · no auto-drive · no polling) ============
+// Reuses the already-drawn route. Hides the boxes, keeps the first decision, then
+// shows one MCQ per step in walk order. Decisions are revealed progressively. The
+// correct option always turns green (teach). At the end: one cheering avatar per
+// correct answer + one rolling avatar per wrong answer, shown together.
+let verifyTrailRef=null;
+function vHide(e){ if(e)e.style.display="none"; }
+function vShow(e){ if(e)e.style.display=""; }
+function stepStations(){ return state.trail.filter(s=>{const n=PROCESS.nodes[s.nodeId];return n&&n.type==="step";}); }
+
+function startVerify(){
+  if(state.verify) return;
+  if(!state.trail||!state.trail.length) return;
+  closeMCQ();
+  const trail=state.trail.slice();
+  const steps=trail.filter(s=>{const n=PROCESS.nodes[s.nodeId];return n&&n.type==="step";});
+  if(!steps.length) return;
+  verifyTrailRef=trail;
+  state.verify={trail,steps,qi:0,correct:0,wrong:0};
+  actions.innerHTML="";
+  if(typeof clearAllCues==="function")clearAllCues();
+  // The visible finale boxes are the HTML "finale chips" overlay — hide it (and the
+  // hero + the bottom Risk-Assessment tally panel) so nothing overlaps the questions.
+  state._finaleVB=(state.vb&&state.vb.length)?state.vb.slice():null;
+  const fc=document.getElementById("finaleChips"); if(fc)fc.style.display="none";
+  const tl=document.getElementById("tally"); if(tl)tl.style.display="none";
+  if(avLayer)avLayer.style.display="none";   // avatar has no role during the test
+  if(typeof hideMapTitle==="function")hideMapTitle();
+  state.zoomedOut=false; state.camZoom=1;
+  // hide all boxes (roads stay), all decisions hidden for now
+  trail.forEach(s=>{
+    const n=PROCESS.nodes[s.nodeId]; if(!n)return;
+    if(n.type==="step"){ vHide(s.card); vHide(s.glyph); vHide(s.badge); vHide(s.finishG); }
+    else if(n.type==="decision"){ vHide(s.chosenMark); }
+  });
+  if(state.heroG)vHide(state.heroG);
+  showVerifyChip();
+  verifyAsk(0);
+}
+function revealDecisionsBefore(i){
+  const V=state.verify; if(!V)return;
+  const thisIdx=V.trail.indexOf(V.steps[i]);
+  const prevIdx=i>0?V.trail.indexOf(V.steps[i-1]):-1;
+  for(let k=prevIdx+1;k<thisIdx;k++){
+    const st=V.trail[k], n=PROCESS.nodes[st.nodeId];
+    if(n&&n.type==="decision")vShow(st.chosenMark);
+  }
+}
+function verifyAsk(i){
+  const V=state.verify; if(!V)return;
+  V.qi=i;
+  revealDecisionsBefore(i);
+  const step=V.steps[i];
+  renderVerifyMCQ(step,i);
+  camTo(POS[step.nodeId].y,false);
+  updateVerifyChip();
+}
+function renderVerifyMCQ(step,i){
+  const correctId=step.nodeId;
+  const correct=PROCESS.nodes[correctId].label;
+  const pool=distractorPool(correctId);
+  const opts=[correct];
+  while(opts.length<3&&pool.length){
+    const c=pool[Math.floor(Math.random()*pool.length)];
+    if(!opts.includes(c))opts.push(c);
+    else if(pool.every(x=>opts.includes(x)))break;
+  }
+  while(opts.length<3){ const f=FUNNY[Math.floor(Math.random()*FUNNY.length)]; if(!opts.includes(f))opts.push(f); }
+  for(let k=opts.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));const t=opts[k];opts[k]=opts[j];opts[j]=t;}
+  closeMCQ();
+  const p=POS[correctId], cx=clamp(p.x,170,430);
+  const grp=el("g",{},markerLayer); mcqEl=grp; grp._btns=[]; grp._locked=false;
+  el("text",{x:cx,y:p.y-96,"text-anchor":"middle","font-size":10,"font-weight":700,"font-style":"italic",
+    fill:"#C0392B","font-family":"Segoe UI"},grp).textContent="What should you, as the internal auditor, do next?";
+  opts.forEach((lbl,oi)=>{
+    const og=el("g",{},grp); og.style.cursor="pointer";
+    const ty=p.y-74+oi*26;
+    el("rect",{x:cx-150,y:ty-15,width:300,height:24,fill:"rgba(255,255,255,0)"},og);
+    const t=el("text",{x:cx-150,y:ty,"text-anchor":"start","font-size":10.5,"font-weight":700,
+      fill:COL.ink,"font-family":"Segoe UI"},og);   // blue (ink) by default
+    t.textContent=(oi+1)+".  "+lbl;
+    og._t=t; og._lbl=lbl;
+    og.addEventListener("click",()=>verifyPick(grp,og,correct,i));
+    grp._btns.push(og);
+  });
+}
+function verifyPick(grp,og,correct,i){
+  const V=state.verify; if(!V||grp._locked)return;
+  grp._locked=true;
+  const right=(og._lbl===correct);
+  // teach: the correct option always turns blue -> green
+  grp._btns.forEach(b=>{ b.style.cursor="default";
+    if(b._lbl===correct){ b._t.setAttribute("fill","#2E9B57"); b._t.setAttribute("font-weight","800"); } });
+  if(right){ V.correct++; sound&&sound("finish"); setMood&&setMood("happy"); buzz&&buzz(20); }
+  else{
+    V.wrong++;
+    og._t.setAttribute("fill","#C0392B"); og._t.setAttribute("text-decoration","line-through"); og._t.setAttribute("opacity",".6");
+    sound&&sound("wrong"); setMood&&setMood("sad"); buzz&&buzz([30,40,30]);
+  }
+  updateVerifyChip();
+  setTimeout(()=>{
+    if(!state.verify)return;
+    setMood&&setMood(null); closeMCQ();
+    if(i+1<V.steps.length) verifyAsk(i+1);
+    else verifyCelebrate();
+  }, state.reduced?350:1200);
+}
+function clapFigure(i){const pal=["#2E8B8B","#5B3A6E","#C9A227"];
+  return '<svg viewBox="-14 -34 28 50" style="width:30px;height:54px" class="clap c'+(i%3)+'">'
+    +'<ellipse cx="0" cy="14" rx="8" ry="2.5" fill="rgba(31,56,100,.16)"/>'
+    +'<rect x="-3.6" y="2" width="3" height="13" rx="1.4" fill="#1F3864"/>'
+    +'<rect x="0.6" y="2" width="3" height="13" rx="1.4" fill="#1F3864"/>'
+    +'<rect x="-6" y="-9" width="12" height="13" rx="4" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="1.6"/>'
+    +'<g class="clap-arm-l"><rect x="-10" y="-8" width="2.6" height="10" rx="1.3" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="0.9"/></g>'
+    +'<g class="clap-arm-r"><rect x="7.4" y="-8" width="2.6" height="10" rx="1.3" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="0.9"/></g>'
+    +'<circle cx="0" cy="-14" r="5.6" fill="#F2D9B8" stroke="#1F3864" stroke-width="1.6"/></svg>';
+}
+function rollFigure(i){const pal=["#2E8B8B","#5B3A6E","#C9A227"];
+  return '<svg viewBox="-22 -16 44 30" style="width:46px;height:32px" class="roll r'+(i%3)+'">'
+    +'<ellipse cx="0" cy="11" rx="15" ry="2.6" fill="rgba(31,56,100,.14)"/>'
+    +'<g class="roll-body">'
+    +'<rect x="-11" y="-5" width="13" height="11" rx="4" transform="rotate(90 -4.5 0.5)" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="1.6"/>'
+    +'<rect x="3" y="-3.5" width="9" height="2.4" rx="1.2" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="0.8"/>'
+    +'<rect x="3" y="1.6" width="9" height="2.4" rx="1.2" fill="'+pal[i%3]+'" stroke="#1F3864" stroke-width="0.8"/>'
+    +'<circle cx="-11" cy="0.5" r="5.4" fill="#F2D9B8" stroke="#1F3864" stroke-width="1.6"/>'
+    +'<path d="M-13 -1.4 q2 -2 4 0" fill="none" stroke="#1F3864" stroke-width="1" stroke-linecap="round"/>'
+    +'</g></svg>';
+}
+function verifyCelebrate(){
+  const V=state.verify; const correct=V.correct, wrong=V.wrong, tot=V.steps.length;
+  state.verify=null; hideVerifyChip(); closeMCQ();
+  if(correct===tot){ sound&&sound("master"); (typeof applause==="function")&&applause(); }
+  else if(correct===0){ sound&&sound("wrong"); }
+  const msg = correct===tot ? "Flawless — you know this sub-process cold."
+    : correct>=Math.ceil(tot*0.5) ? "Solid understanding — review the misses and you've got it."
+    : "Worth another walk-through — then test again.";
+  let crowd=""; for(let i=0;i<correct;i++)crowd+=clapFigure(i); for(let i=0;i<wrong;i++)crowd+=rollFigure(i);
+  const ov=document.createElement("div"); ov.id="verifySummary";
+  ov.style.cssText="position:absolute;inset:0;z-index:24;background:rgba(246,241,231,.97);"
+    +"display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center";
+  ov.innerHTML='<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:flex-end;min-height:56px">'+crowd+'</div>'
+    +'<div style="font-size:46px;font-weight:800;color:#1F3864;line-height:1">'+correct
+    +' <span style="font-size:20px;color:rgba(31,56,100,.55)">/ '+tot+'</span></div>'
+    +'<div style="font-size:13.5px;font-weight:600;max-width:300px;line-height:1.45">'+msg+'</div>';
+  const row=document.createElement("div");
+  row.style.cssText="display:flex;gap:9px;flex-wrap:wrap;justify-content:center";
+  const again=document.createElement("button"); again.className="act primary"; again.textContent="Test Again";
+  again.onclick=()=>{ ov.remove(); startVerify(); };
+  const done=document.createElement("button"); done.className="act"; done.textContent="Done";
+  done.onclick=()=>{ ov.remove(); endVerify(); };
+  row.appendChild(again); row.appendChild(done); ov.appendChild(row);
+  stage.appendChild(ov);
+}
+function endVerify(){
+  closeMCQ(); hideVerifyChip(); state.verify=null;
+  const trail=verifyTrailRef||state.trail||[];
+  // Finale state: step world-labels and decision marks stay hidden (the chips carry them).
+  trail.forEach(s=>{ const n=PROCESS.nodes[s.nodeId]; if(!n)return;
+    if(n.type==="step"){ vHide(s.card); vHide(s.glyph); vHide(s.badge); }
+    else if(n.type==="decision"){ vHide(s.chosenMark); } });
+  const fc=document.getElementById("finaleChips"); if(fc)fc.style.display="";
+  const tl=document.getElementById("tally"); if(tl)tl.style.display="";
+  if(avLayer)avLayer.style.display="";
+  if(state.heroG)vShow(state.heroG);
+  if(typeof showMapTitle==="function")showMapTitle();
+  // Restore the exact finale camera instantly (re-running the zoom-out animation was
+  // landing on empty space), then re-render the overlay so the chips line up again.
+  state.zoomedOut=true; state.animating=false;
+  if(state._finaleVB){ state.vb=state._finaleVB.slice(); applyVB(); }
+  renderTally(); if(typeof renderFinaleChips==="function")renderFinaleChips();
+  const fin=current(); if(fin)renderControls(PROCESS.nodes[fin.nodeId]);
+}
+// minimal progress chip (no animation loops)
+function showVerifyChip(){ hideVerifyChip();
+  const d=document.createElement("div"); d.id="verifyChip";
+  d.style.cssText="position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:23;"
+    +"background:#1F3864;color:#F6F1E7;font-weight:800;font-size:12.5px;padding:6px 14px;border-radius:20px;"
+    +"box-shadow:0 4px 12px rgba(31,56,100,.25);font-family:'Segoe UI'";
+  stage.appendChild(d); updateVerifyChip();
+}
+function updateVerifyChip(){ const d=document.getElementById("verifyChip"); if(!d||!state.verify)return;
+  d.textContent="Test · Q"+(state.verify.qi+1)+" of "+state.verify.steps.length+"  ·  Score "+state.verify.correct; }
+function hideVerifyChip(){ const d=document.getElementById("verifyChip"); if(d)d.remove(); }
+
+function renderControls(node){
+  actions.innerHTML="";
+  clearAllCues();
+  avatar.style.cursor = (node.type==="step"&&!node.final) ? "pointer" : "default";
+  if(node.final){
+    const cta=document.createElement("div");cta.className="hint";
+    cta.style.cssText="font-size:12px;color:var(--ink);font-weight:600;line-height:1.45";
+    cta.textContent = state.mastered
+      ? "All four routes walked — impressive! Join me in making internal auditing learning simple. — Khalil Matar"
+      : (state.found.size<4
+          ? "Enjoyed the walk? "+(4-state.found.size)+" more route"+(4-state.found.size>1?"s":"")+" to discover. — Khalil Matar"
+          : "Enjoyed the walk? Join me in making internal auditing learning simple. — Khalil Matar");
+    actions.appendChild(cta);
+    const wa=document.createElement("a");wa.className="act";wa.href=waUrlForFinish();wa.rel="noopener";
+    wa.style.cssText="text-decoration:none;background:#25D366;border-color:#1FAE53;color:#0B3D1E";
+    wa.innerHTML="&#128172; Message Me";
+    actions.appendChild(wa);
+    // testing feature removed (journey-only build)
+    actions.appendChild(btn("&#129504; Test this route","gold",startVerify));
+    if(!state.mastered)actions.appendChild(btn("&#8635; Try Another Route","",backToStart));
+    else actions.appendChild(btn("&#8635; Start Over","",backToStart));
+    if(state.mastered){
+      const ab=btn("All Routes","ghost",()=>{ toggleAllRoutes();
+        ab.innerHTML = state.routeOverlay ? "Hide Other Routes" : "All Routes"; });
+      actions.appendChild(ab);
+    }
+  } else if(node.type==="step"){
+    drawBackCue();
+    drawForwardCue();
+    armNudge();
+  } else if(node.type==="decision"){
+    drawBackCue();
+  }
+}
+
+document.querySelectorAll(".guide").forEach(g=>{
+  const svg=g.querySelector("svg");
+  buildFigure(svg,g.dataset.p,g.dataset.p==="b"?0.93:1.0,null);
+  // SELF-TEST + FALLBACK (diagnostic build)
+  setTimeout(function(){
+    try{
+      const lines=[];
+      document.querySelectorAll('.guide').forEach(function(g){
+        const sv=g.querySelector('svg'); const r=sv.getBoundingClientRect();
+        const shapes=sv.querySelectorAll('rect,circle,path,ellipse').length;
+        const ok=r.width>5&&r.height>5&&shapes>0;
+        lines.push(g.dataset.p+':'+shapes+'sh '+Math.round(r.width)+'x'+Math.round(r.height)+(ok?'':' BAD'));
+        if(!ok){
+          const fb=document.createElement('div');
+          fb.style.cssText='font-size:70px;line-height:1.05';
+          fb.textContent=(g.dataset.p==='a')?'\uD83E\uDDD1\u200D\uD83D\uDCBC':'\uD83E\uDDD5';
+          sv.style.display='none'; g.insertBefore(fb,sv);
+        }
+        // always-visible tappable label (works even if the figure is invisible)
+        if(!g.querySelector('.gname')){
+          const lbl=document.createElement('div'); lbl.className='gname';
+          lbl.style.cssText='margin-top:2px;font:700 14px Segoe UI,system-ui;color:#1F3864';
+          lbl.textContent=(g.dataset.p==='a')?'Auditor A':'Auditor B';
+          g.appendChild(lbl);
+        }
+      });
+      const stEl=document.getElementById('stage'); const st=stEl.getBoundingClientRect();
+      const d=document.createElement('div');
+      d.style.cssText='position:fixed;left:5px;bottom:5px;z-index:9999;font:11px/1.35 monospace;color:#1F3864;background:rgba(255,255,255,.9);border:1px solid #1F3864;padding:5px 7px;border-radius:6px;max-width:94vw;white-space:pre-wrap';
+      d.textContent='DIAG  '+lines.join('   ')+'\nstage '+Math.round(st.width)+'x'+Math.round(st.height)
+        +'  viewport '+window.innerWidth+'x'+window.innerHeight
+        +'  cssH '+getComputedStyle(stEl).height
+        +'\nerrors: '+((window.__rbiaErr&&window.__rbiaErr.join(' ; '))||'none');
+      document.body.appendChild(d);
+    }catch(err){
+      const d=document.createElement('div');d.style.cssText='position:fixed;left:5px;bottom:5px;z-index:9999;font:12px monospace;color:#900;background:#fff;padding:6px';
+      d.textContent='DIAG ERROR: '+err.message; document.body.appendChild(d);
+    }
+  },500);
+  g.addEventListener("click",()=>{
+    state.persona=g.dataset.p;
+    document.querySelectorAll(".guide").forEach(o=>{ if(o!==g)o.style.display="none"; });
+    const pick=document.querySelector(".start .pick"); if(pick)pick.style.display="none";
+    const qb=document.getElementById("quizBtn"); if(qb)qb.style.display="none";
+    setTimeout(startJourney,220);
+  });
+});
+document.getElementById("quizBtn").addEventListener("click",startQuiz);
+
+avatar.addEventListener("click",tapAdvance);
+// Invisible keyboard support: Up/Right/Enter forward, Down/Left/Backspace back, digits choose a door.
+document.addEventListener("keydown",e=>{
+  if(state.qz){
+    if(/^[1-3]$/.test(e.key)||/^Numpad[1-3]$/.test(e.code)){
+      const idx=(e.code&&/^Numpad[1-3]$/.test(e.code))?(+e.code.slice(6)-1):(+e.key-1);
+      const box=document.getElementById("qzOpts");
+      const b=box&&box._btns&&box._btns[idx];
+      if(b&&!b.disabled){e.preventDefault();b.click();}
+    }
+    return;
+  }
+  if(document.getElementById("start").style.display!=="none")return;
+  if(state.animating)return;
+  const c=current(); if(!c)return;
+  const n=PROCESS.nodes[c.nodeId];
+  if(e.key==="ArrowDown"||e.key==="ArrowLeft"||e.key==="Backspace"){ e.preventDefault();reverse(); }
+  else if((e.key==="ArrowUp"||e.key==="ArrowRight"||e.key==="Enter")&&n.type==="step"&&n.next){ e.preventDefault(); tapAdvance(); }
+  else if(n.type==="decision"&&/^[1-9]$/.test(e.key)){ const i=+e.key-1; if(i<n.branches.length){e.preventDefault();choose(i);} }
+});
+const modalEl=document.getElementById("modal");
+function setMap(open){ modalEl.classList.toggle("open",open); }
+document.getElementById("closeMap").addEventListener("click",()=>setMap(false));
+modalEl.addEventListener("click",e=>{if(e.target.id==="modal")setMap(false);});
+
+fitViewport();
+applyCam();
+let _rszT=null;
+window.addEventListener("resize",()=>{ clearTimeout(_rszT); _rszT=setTimeout(fitViewport,140); });
+window.addEventListener("orientationchange",()=>setTimeout(fitViewport,260));
+</script>
+</body>
+</html>
